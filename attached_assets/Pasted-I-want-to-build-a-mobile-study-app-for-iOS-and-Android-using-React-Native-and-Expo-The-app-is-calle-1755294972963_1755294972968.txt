@@ -1,0 +1,62 @@
+I want to build a mobile study app for iOS and Android using React Native and Expo. The app is called "Study Bot AI" and is **games-centric**—learning through interactive mini-games is the main feature. The app should also include an AI tutor, study tracking, music/focus mode, and screen time management.
+
+Please generate the React Native project with the following:
+
+1. **Home Screen**
+   - Shows clickable subjects (Math, Science, History, Languages, etc.) based on the user’s grade level.
+   - Quick access buttons to AI Tutor and Daily/Weekly Challenges (games).
+   - Display current streaks, points, and badges.
+
+2. **Games Screen**
+   - Mini-games like quiz battles and timed challenges.
+   - Adaptive difficulty based on performance.
+   - Display points, badges, and mastery levels.
+   - AI-guided hints during games.
+   - Multiplayer/leaderboard optional.
+
+3. **AI Tutor Screen**
+   - Step-by-step guidance (Socratic method style).
+   - Offers hints and follow-up questions.
+   - Generates flashcards and topic summaries.
+   - Tracks weak areas and suggests review topics.
+
+4. **Study Progress Screen**
+   - Track study time per subject and session.
+   - Show mastery levels and streaks.
+   - Weekly AI-generated insights.
+   - Productive vs non-productive time log.
+
+5. **Study Plan Screen**
+   - Personalized AI study plan.
+   - Session goals and durations.
+   - Suggested games and exercises.
+   - Screen time limit controls and focus mode timer.
+   - Music selection controls (built-in or streaming integration).
+
+6. **Flashcards & Summary Screen**
+   - AI-generated summaries.
+   - Flashcards with mini-quizzes.
+   - Quick-review mode for topics.
+
+7. **Settings & Customization**
+   - Grade level and subjects.
+   - Music and playlist settings.
+   - Dark mode, font size, and accessibility options.
+   - Avatars, themes, and reward customization.
+   - Screen time limits with optional parental mode.
+
+8. **Backend / Data**
+   - Use Firebase Firestore to store users, subjects, games, sessions, flashcards, AI interactions, and rewards.
+   - Track points, streaks, mastery, and session logs.
+
+9. **AI Integration**
+   - Use OpenAI API (or similar) for AI tutor features.
+   - AI should guide learning, generate summaries, and create flashcards.
+
+10. **Other**
+    - Games are the **main hook**; AI, progress tracking, and music support the learning experience.
+    - Focus on modular, component-based architecture.
+    - Include placeholder UI for screens with basic navigation (React Navigation).
+    - Use a clean, fun, gamified theme similar to Duolingo.
+
+Generate a complete **starter project structure** with sample React Native screens and components, ready to integrate AI and Firebase functionality.

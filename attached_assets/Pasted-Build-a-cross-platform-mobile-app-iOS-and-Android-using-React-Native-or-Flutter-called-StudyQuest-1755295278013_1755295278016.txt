@@ -1,0 +1,63 @@
+Build a cross-platform mobile app (iOS and Android) using React Native or Flutter called "StudyQuest." 
+
+The app should have the following:
+
+1. **Core Features:**
+   - User sign-up/login with grade selection (K–12) and subjects.
+   - A dashboard that shows:
+       - Subjects by grade (organized K–12).
+       - Progress tracking for each subject.
+       - Study time tracker.
+   - AI-powered study assistant that helps users learn instead of giving direct answers:
+       - Provides hints, explanations, and breakdown steps.
+       - Generates quick summaries of topics.
+       - Suggests practice problems and quizzes.
+   - Study reminders and customizable study plans.
+   - Ability to change grade level and subjects anytime.
+   - Built-in music playlist for studying (with option to connect to Spotify/Apple Music).
+   - Screen time control feature for focused study sessions.
+
+2. **Subject Structure:**
+   - Include all K–12 subjects:
+       - Math (basic to Calculus)
+       - English Language Arts (reading, writing, grammar)
+       - Science (biology, chemistry, physics, earth science)
+       - Social Studies (history, geography, civics, economics)
+       - Electives (art, music, coding, foreign languages)
+   - Each subject should have:
+       - Topics → Subtopics → Lessons → Quizzes.
+       - Pre-built content for each grade.
+       - AI-generated quick summaries for any topic.
+
+3. **Gamified Learning (Main Feature):**
+   - Add learning games similar to Kahoot and Blooket:
+       - Multiplayer quizzes.
+       - Flashcard challenges.
+       - Timed trivia battles.
+       - Matching games.
+       - Puzzle-based learning for key concepts.
+   - Daily streak system like Duolingo.
+   - Leaderboards for friends or global ranking.
+   - XP and reward points for completing lessons and games.
+   - Unlockable achievements and study avatars.
+
+4. **Extra Features:**
+   - Offline mode for saved lessons.
+   - Dark mode and light mode.
+   - AI-powered personalized learning path based on performance.
+   - Community mode (optional) where students can form study groups.
+   - Mini-break reminders and relaxation activities.
+
+Make the code modular:
+- Components for Dashboard, Subject List, Game Center, AI Chat, Music Player, Study Timer.
+- API integration for AI (OpenAI or similar) to provide study help and summaries.
+- Database for user progress and content (Firebase or Supabase recommended).
+- Ensure the app supports future scalability.
+
+Include placeholder screens for:
+- Dashboard
+- Subject Selection
+- Lesson Page
+- Game Center
+- Profile & Settings
+
