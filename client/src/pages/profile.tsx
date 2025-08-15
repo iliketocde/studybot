@@ -1,0 +1,224 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { User, Moon, Sun, GraduationCap, Music, Shield, HelpCircle, LogOut } from "lucide-react";
+import { BottomNavigation } from "@/components/bottom-navigation";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { useTheme } from "@/components/theme-provider";
+import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
+import type { User as UserType } from "@/lib/types";
+
+export default function Profile() {
+  const [, navigate] = useLocation();
+  const { theme, toggleTheme } = useTheme();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch user data
+  const { data: userData, isLoading } = useQuery<{ user: UserType }>({
+    queryKey: ["/api/auth/me"],
+  });
+
+  // Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/auth/logout");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.clear();
+      navigate("/login");
+      toast({
+        title: "Logged out",
+        description: "See you next time!",
+      });
+    },
+  });
+
+  // Update preferences mutation
+  const updatePreferencesMutation = useMutation({
+    mutationFn: async (updates: Partial<UserType>) => {
+      const response = await apiRequest("PATCH", "/api/user/preferences", updates);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+    },
+  });
+
+  const handleDarkModeToggle = (enabled: boolean) => {
+    toggleTheme();
+    updatePreferencesMutation.mutate({ darkMode: enabled });
+  };
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="mobile-container">
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-gray-600 dark:text-gray-400">Loading profile...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const user = userData?.user;
+
+  if (!user) {
+    navigate("/login");
+    return null;
+  }
+
+  const menuItems = [
+    {
+      icon: GraduationCap,
+      label: "Grade & Subjects",
+      color: "text-primary",
+      action: () => {
+        toast({ title: "Coming Soon", description: "Grade and subject settings will be available soon." });
+      }
+    },
+    {
+      icon: Music,
+      label: "Music & Sounds", 
+      color: "text-pink-500",
+      action: () => {
+        toast({ title: "Coming Soon", description: "Music and sound settings will be available soon." });
+      }
+    },
+    {
+      icon: Shield,
+      label: "Screen Time Controls",
+      color: "text-green-500", 
+      action: () => {
+        toast({ title: "Coming Soon", description: "Screen time controls will be available soon." });
+      }
+    },
+    {
+      icon: HelpCircle,
+      label: "Help & Support",
+      color: "text-gray-500",
+      action: () => {
+        toast({ title: "Need Help?", description: "Contact us at support@studyquest.com" });
+      }
+    },
+  ];
+
+  return (
+    <div className="mobile-container">
+      {/* Status Bar */}
+      <div className="status-bar">
+        <span>9:41</span>
+        <span>StudyQuest</span>
+        <span>🔋 📶</span>
+      </div>
+
+      {/* Header */}
+      <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-6 py-6 text-white">
+        <div className="text-center">
+          <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-3">
+            <User className="w-10 h-10" />
+          </div>
+          <h1 className="text-xl font-bold" data-testid="text-profile-name">{user.name}</h1>
+          <p className="text-sm opacity-90" data-testid="text-profile-grade">Grade {user.grade} Student</p>
+        </div>
+      </div>
+
+      <div className="px-6 py-4 bottom-safe-area">
+        {/* Stats Overview */}
+        <div className="grid grid-cols-3 gap-4 mb-6">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
+            <div className="text-2xl font-bold text-primary" data-testid="text-profile-xp">
+              {user.xp.toLocaleString()}
+            </div>
+            <div className="text-xs text-gray-600 dark:text-gray-400">Total XP</div>
+          </div>
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
+            <div className="text-2xl font-bold text-green-500" data-testid="text-profile-streak">
+              {user.streak}
+            </div>
+            <div className="text-xs text-gray-600 dark:text-gray-400">Day Streak</div>
+          </div>
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
+            <div className="text-2xl font-bold text-pink-500" data-testid="text-profile-badges">
+              {user.badges.length}
+            </div>
+            <div className="text-xs text-gray-600 dark:text-gray-400">Badges</div>
+          </div>
+        </div>
+
+        {/* Settings Menu */}
+        <div className="space-y-4">
+          {/* Dark Mode Toggle */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
+            <div className="flex items-center justify-between p-4">
+              <div className="flex items-center space-x-3">
+                {theme === 'dark' ? (
+                  <Moon className="w-5 h-5 text-indigo-500" />
+                ) : (
+                  <Sun className="w-5 h-5 text-yellow-500" />
+                )}
+                <span>Dark Mode</span>
+              </div>
+              <Switch
+                checked={theme === 'dark'}
+                onCheckedChange={handleDarkModeToggle}
+                data-testid="switch-dark-mode"
+              />
+            </div>
+          </div>
+
+          {/* Other Settings */}
+          {menuItems.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <div key={index} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
+                <Button
+                  variant="ghost"
+                  className="w-full flex items-center justify-between p-4 text-left h-auto"
+                  onClick={item.action}
+                  data-testid={`button-${item.label.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <Icon className={`w-5 h-5 ${item.color}`} />
+                    <span>{item.label}</span>
+                  </div>
+                  <i className="fas fa-chevron-right text-gray-400 text-sm" />
+                </Button>
+              </div>
+            );
+          })}
+
+          {/* Logout Button */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
+            <Button
+              variant="ghost"
+              className="w-full flex items-center justify-between p-4 text-left h-auto text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900 dark:hover:bg-opacity-20"
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+              data-testid="button-logout"
+            >
+              <div className="flex items-center space-x-3">
+                <LogOut className="w-5 h-5" />
+                <span>{logoutMutation.isPending ? 'Logging out...' : 'Log Out'}</span>
+              </div>
+              {logoutMutation.isPending && (
+                <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
+              )}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <BottomNavigation />
+    </div>
+  );
+}

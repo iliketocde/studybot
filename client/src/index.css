@@ -1,0 +1,187 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(210 25% 7.8431%);
+  --card: hsl(180 6.6667% 97.0588%);
+  --card-foreground: hsl(210 25% 7.8431%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(210 25% 7.8431%);
+  --primary: hsl(196 100% 50%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(210 25% 7.8431%);
+  --secondary-foreground: hsl(0 0% 100%);
+  --muted: hsl(240 1.9608% 90%);
+  --muted-foreground: hsl(210 25% 7.8431%);
+  --accent: hsl(211.5789 51.3514% 92.7451%);
+  --accent-foreground: hsl(203.8863 88.2845% 53.1373%);
+  --destructive: hsl(356.3033 90.5579% 54.3137%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(201.4286 30.4348% 90.9804%);
+  --input: hsl(200 23.0769% 97.4510%);
+  --ring: hsl(202.8169 89.1213% 53.1373%);
+  --chart-1: hsl(203.8863 88.2845% 53.1373%);
+  --chart-2: hsl(159.7826 100% 36.0784%);
+  --chart-3: hsl(42.0290 92.8251% 56.2745%);
+  --chart-4: hsl(147.1429 78.5047% 41.9608%);
+  --chart-5: hsl(341.4894 75.2000% 50.9804%);
+  --sidebar: hsl(180 6.6667% 97.0588%);
+  --sidebar-foreground: hsl(210 25% 7.8431%);
+  --sidebar-primary: hsl(203.8863 88.2845% 53.1373%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(211.5789 51.3514% 92.7451%);
+  --sidebar-accent-foreground: hsl(203.8863 88.2845% 53.1373%);
+  --sidebar-border: hsl(205.0000 25.0000% 90.5882%);
+  --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 1.3rem;
+  
+  /* StudyQuest custom colors */
+  --primary-50: hsl(195 100% 95%);
+  --primary-500: hsl(196 100% 50%);
+  --primary-600: hsl(196 100% 43%);
+  --primary-700: hsl(229 100% 62%);
+  
+  --secondary-pink: hsl(338 100% 70%);
+  --secondary-yellow: hsl(50 100% 70%);
+  --secondary-green: hsl(122 39% 49%);
+  
+  --dark-bg: hsl(0 0% 7.1%);
+  --dark-card: hsl(0 0% 11.8%);
+  --dark-text: hsl(210 40% 91.2%);
+}
+
+.dark {
+  --background: hsl(0 0% 7.1%);
+  --foreground: hsl(200 6.6667% 91.1765%);
+  --card: hsl(0 0% 11.8%);
+  --card-foreground: hsl(0 0% 85.0980%);
+  --popover: hsl(0 0% 7.1%);
+  --popover-foreground: hsl(200 6.6667% 91.1765%);
+  --primary: hsl(196 100% 50%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(195.0000 15.3846% 94.9020%);
+  --secondary-foreground: hsl(210 25% 7.8431%);
+  --muted: hsl(0 0% 9.4118%);
+  --muted-foreground: hsl(210 3.3898% 46.2745%);
+  --accent: hsl(205.7143 70% 7.8431%);
+  --accent-foreground: hsl(203.7736 87.6033% 52.5490%);
+  --destructive: hsl(356.3033 90.5579% 54.3137%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(210 5.2632% 14.9020%);
+  --input: hsl(207.6923 27.6596% 18.4314%);
+  --ring: hsl(202.8169 89.1213% 53.1373%);
+  --chart-1: hsl(203.8863 88.2845% 53.1373%);
+  --chart-2: hsl(159.7826 100% 36.0784%);
+  --chart-3: hsl(42.0290 92.8251% 56.2745%);
+  --chart-4: hsl(147.1429 78.5047% 41.9608%);
+  --chart-5: hsl(341.4894 75.2000% 50.9804%);
+  --sidebar: hsl(0 0% 11.8%);
+  --sidebar-foreground: hsl(0 0% 85.0980%);
+  --sidebar-primary: hsl(202.8169 89.1213% 53.1373%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(205.7143 70% 7.8431%);
+  --sidebar-accent-foreground: hsl(203.7736 87.6033% 52.5490%);
+  --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  body {
+    @apply font-sans antialiased bg-gray-50 text-gray-800 min-h-screen;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 2px;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: #4a5568;
+  }
+}
+
+@layer components {
+  .tab-btn {
+    @apply transition-colors duration-200;
+  }
+
+  .tab-btn.active {
+    @apply text-primary;
+  }
+
+  .tab-btn:not(.active) {
+    @apply text-gray-400;
+  }
+
+  .tab-btn:hover {
+    @apply text-primary;
+  }
+
+  .screen {
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  .gradient-primary {
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+  }
+
+  .gradient-secondary {
+    background: linear-gradient(135deg, var(--secondary-yellow), var(--secondary-pink));
+  }
+
+  .gradient-success {
+    background: linear-gradient(135deg, var(--secondary-green), #14b8a6);
+  }
+
+  .subject-card {
+    @apply transition-transform duration-200 hover:scale-105 cursor-pointer;
+  }
+
+  .animate-bounce-slow {
+    animation: bounce 2s infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 3s infinite;
+  }
+}
+
+@layer utilities {
+  .mobile-container {
+    @apply max-w-md mx-auto min-h-screen shadow-xl relative;
+    background-color: hsl(var(--background));
+  }
+
+  .status-bar {
+    @apply px-4 py-2 text-white text-sm flex justify-between;
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+  }
+
+  .bottom-safe-area {
+    @apply pb-20;
+  }
+}
