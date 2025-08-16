@@ -9,14 +9,117 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Game, User } from "@shared/schema";
-import { Trophy, Users, Clock, Star, Play, ArrowLeft, BookOpen, Gamepad2 } from "lucide-react";
+import { Trophy, Users, Clock, Star, Play, ArrowLeft, BookOpen, Gamepad2, Filter } from "lucide-react";
 
 type GameMode = 'menu' | 'platformer' | 'reading' | 'quiz' | 'memory';
+
+// Original game definitions
+const originalGames = [
+  {
+    id: 'speed-quiz',
+    name: 'Speed Quiz Challenge',
+    title: 'Speed Quiz Challenge',
+    description: 'Quick-fire questions to test your knowledge',
+    subject: 'Math',
+    type: 'quiz',
+    icon: '🧠',
+    duration: 5,
+    xpReward: 75,
+    maxScore: 100,
+    rating: 4.5,
+    players: 1250,
+    playCount: 15600,
+    difficulty: 'Easy'
+  },
+  {
+    id: 'memory-match',
+    name: 'Memory Match',
+    title: 'Memory Match',
+    description: 'Match pairs and improve your memory',
+    subject: 'Science',
+    type: 'memory',
+    icon: '🧩',
+    duration: 8,
+    xpReward: 60,
+    maxScore: 120,
+    rating: 4.2,
+    players: 980,
+    playCount: 12400,
+    difficulty: 'Medium'
+  },
+  {
+    id: 'word-builder',
+    name: 'Word Builder',
+    title: 'Word Builder',
+    description: 'Create words and expand your vocabulary',
+    subject: 'English',
+    type: 'speed',
+    icon: '⚡',
+    duration: 10,
+    xpReward: 90,
+    maxScore: 150,
+    rating: 4.7,
+    players: 1560,
+    playCount: 18700,
+    difficulty: 'Hard'
+  },
+  {
+    id: 'math-ninja',
+    name: 'Math Ninja',
+    title: 'Math Ninja',
+    description: 'Slice through math problems with speed',
+    subject: 'Math',
+    type: 'speed',
+    icon: '🥷',
+    duration: 7,
+    xpReward: 85,
+    maxScore: 200,
+    rating: 4.8,
+    players: 2100,
+    playCount: 25300,
+    difficulty: 'Medium'
+  },
+  {
+    id: 'science-lab',
+    name: 'Virtual Science Lab',
+    title: 'Virtual Science Lab',
+    description: 'Conduct experiments in a safe virtual environment',
+    subject: 'Science',
+    type: 'quiz',
+    icon: '🔬',
+    duration: 15,
+    xpReward: 120,
+    maxScore: 180,
+    rating: 4.6,
+    players: 890,
+    playCount: 11200,
+    difficulty: 'Hard'
+  },
+  {
+    id: 'grammar-detective',
+    name: 'Grammar Detective',
+    title: 'Grammar Detective',
+    description: 'Solve grammar mysteries and improve your skills',
+    subject: 'English',
+    type: 'quiz',
+    icon: '🕵️',
+    duration: 12,
+    xpReward: 95,
+    maxScore: 160,
+    rating: 4.4,
+    players: 720,
+    playCount: 9800,
+    difficulty: 'Medium'
+  }
+];
 
 export default function Games() {
   const [currentGame, setCurrentGame] = useState<GameMode>('menu');
   const [selectedSubject, setSelectedSubject] = useState('Math');
+  const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
+  const [subjectFilter, setSubjectFilter] = useState<string>('all');
 
   const { data: userData } = useQuery<{ user: User }>({
     queryKey: ["/api/auth/me"],
@@ -28,6 +131,20 @@ export default function Games() {
 
   const user = userData?.user;
   const games = gamesData?.games || [];
+  
+  // Combine all games (database + original)
+  const allGames = [...games, ...originalGames];
+  
+  // Filter games based on selected filters
+  const filteredGames = allGames.filter(game => {
+    const matchesSubject = subjectFilter === 'all' || game.subject === subjectFilter;
+    const matchesDifficulty = difficultyFilter === 'all' || game.difficulty === difficultyFilter;
+    return matchesSubject && matchesDifficulty;
+  });
+  
+  // Get unique subjects and difficulties for filter options
+  const subjects = ['all', ...Array.from(new Set(allGames.map(game => game.subject)))];
+  const difficulties = ['all', ...Array.from(new Set(allGames.map(game => game.difficulty)))];
 
   const handleGameComplete = (score: number) => {
     // Award XP and coins based on performance
@@ -146,6 +263,40 @@ export default function Games() {
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-2">Learning Games</h1>
           <p className="text-purple-100 text-sm">Play, learn, and have fun!</p>
+        </div>
+        
+        {/* Filters */}
+        <div className="mt-6 flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
+            <Filter className="w-4 h-4" />
+            <span className="text-sm font-medium">Filters:</span>
+          </div>
+          
+          <Select value={subjectFilter} onValueChange={setSubjectFilter}>
+            <SelectTrigger className="w-32 h-8 text-xs bg-white bg-opacity-20 border-white border-opacity-30 text-white">
+              <SelectValue placeholder="Subject" />
+            </SelectTrigger>
+            <SelectContent>
+              {subjects.map(subject => (
+                <SelectItem key={subject} value={subject}>
+                  {subject === 'all' ? 'All Subjects' : subject}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
+            <SelectTrigger className="w-32 h-8 text-xs bg-white bg-opacity-20 border-white border-opacity-30 text-white">
+              <SelectValue placeholder="Difficulty" />
+            </SelectTrigger>
+            <SelectContent>
+              {difficulties.map(difficulty => (
+                <SelectItem key={difficulty} value={difficulty}>
+                  {difficulty === 'all' ? 'All Levels' : difficulty}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -280,54 +431,102 @@ export default function Games() {
                 </HoverCard>
               </StaggerItem>
 
-              {/* Traditional Games */}
-              {games.slice(0, 3).map((game, index) => (
-                <StaggerItem key={game.id}>
-                  <HoverCard>
-                    <Card className="cursor-pointer border-2 hover:border-purple-300 transition-all duration-300">
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-3 mb-3">
-                              <div className="text-3xl">
-                                {game.type === 'quiz' ? '🧠' : 
-                                 game.type === 'memory' ? '🧩' : 
-                                 game.type === 'speed' ? '⚡' : '🎯'}
+              {/* All Games (Filtered) */}
+              {filteredGames.map((game, index) => {
+                // Skip the featured games that are already shown above
+                if (game.id === 'platformer' || game.id === 'reading') return null;
+                
+                return (
+                  <StaggerItem key={game.id}>
+                    <HoverCard>
+                      <Card className="cursor-pointer border-2 hover:border-purple-300 transition-all duration-300">
+                        <CardContent className="p-6">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-3 mb-3">
+                                <div className="text-3xl">
+                                  {(game as any).icon || (
+                                    (game as any).type === 'quiz' ? '🧠' : 
+                                    (game as any).type === 'memory' ? '🧩' : 
+                                    (game as any).type === 'speed' ? '⚡' : '🎯'
+                                  )}
+                                </div>
+                                <div>
+                                  <h3 className="text-lg font-bold text-gray-800 dark:text-white">
+                                    {(game as any).title || game.name}
+                                  </h3>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400">{game.description}</p>
+                                </div>
                               </div>
-                              <div>
-                                <h3 className="text-lg font-bold text-gray-800 dark:text-white">{game.title}</h3>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">{game.description}</p>
+                              
+                              <div className="flex items-center space-x-2 mb-3">
+                                {(game as any).type && <Badge variant="secondary">{(game as any).type}</Badge>}
+                                <Badge variant="outline">{game.subject}</Badge>
+                                <Badge variant="outline">{game.difficulty}</Badge>
                               </div>
-                            </div>
-                            
-                            <div className="flex items-center space-x-2 mb-3">
-                              <Badge variant="secondary">{game.type}</Badge>
-                              <Badge variant="outline">{game.subject}</Badge>
-                              <Badge variant="outline">Level {game.difficulty}</Badge>
-                            </div>
 
-                            <div className="flex items-center space-x-4 text-xs text-gray-600 dark:text-gray-400">
-                              <div className="flex items-center space-x-1">
-                                <Clock className="w-3 h-3" />
-                                <span>{game.duration} min</span>
-                              </div>
-                              <div className="flex items-center space-x-1">
-                                <Trophy className="w-3 h-3" />
-                                <span>{game.maxScore} XP</span>
-                              </div>
-                              <div className="flex items-center space-x-1">
-                                <Users className="w-3 h-3" />
-                                <span>{game.playCount} plays</span>
+                              <div className="flex items-center space-x-4 text-xs text-gray-600 dark:text-gray-400">
+                                <div className="flex items-center space-x-1">
+                                  <Clock className="w-3 h-3" />
+                                  <span>{game.duration} min</span>
+                                </div>
+                                <div className="flex items-center space-x-1">
+                                  <Trophy className="w-3 h-3" />
+                                  <span>{(game as any).maxScore || game.xpReward} XP</span>
+                                </div>
+                                {(game as any).playCount && (
+                                  <div className="flex items-center space-x-1">
+                                    <Users className="w-3 h-3" />
+                                    <span>{(game as any).playCount} plays</span>
+                                  </div>
+                                )}
+                                {(game as any).rating && (
+                                  <div className="flex items-center space-x-1">
+                                    <Star className="w-3 h-3" />
+                                    <span>{(game as any).rating}/5</span>
+                                  </div>
+                                )}
                               </div>
                             </div>
+                            <Play className="w-8 h-8 text-purple-600" />
                           </div>
-                          <Play className="w-8 h-8 text-purple-600" />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </HoverCard>
+                        </CardContent>
+                      </Card>
+                    </HoverCard>
+                  </StaggerItem>
+                );
+              })}
+              
+              {/* No games found message */}
+              {filteredGames.filter(game => game.id !== 'platformer' && game.id !== 'reading').length === 0 && (
+                <StaggerItem>
+                  <Card className="bg-gray-50 dark:bg-gray-800/50 border-dashed border-2">
+                    <CardContent className="text-center p-8">
+                      <div className="text-4xl mb-3">🔍</div>
+                      <h3 className="text-lg font-semibold mb-2 text-gray-800 dark:text-white">No Games Found</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        Try adjusting your filters to see more games.
+                      </p>
+                      <div className="flex justify-center space-x-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setSubjectFilter('all')}
+                        >
+                          Reset Subject
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setDifficultyFilter('all')}
+                        >
+                          Reset Difficulty
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </StaggerItem>
-              ))}
+              )}
             </div>
           </StaggerContainer>
 
