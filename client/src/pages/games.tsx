@@ -56,7 +56,8 @@ export default function Games() {
   };
 
   const filteredGames = gamesData?.games || [];
-  const subjects = [...new Set(filteredGames.map(game => game.subject))];
+  const subjectSet = new Set(filteredGames.map(game => game.subject));
+  const subjects = Array.from(subjectSet);
 
   // If a game is selected, show the game router
   if (currentGame) {

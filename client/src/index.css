@@ -175,6 +175,7 @@
     @apply max-w-md mx-auto min-h-screen shadow-xl relative flex flex-col;
     background-color: hsl(var(--background));
     padding-bottom: 85px; /* Space for bottom navigation */
+    overflow: hidden; /* Prevent horizontal scroll */
   }
 
   .safe-area-bottom {
@@ -191,7 +192,8 @@
   }
 
   .bottom-safe-area {
-    @apply pb-20;
+    @apply pb-24;
+    margin-bottom: 20px; /* Extra space for scrolling */
   }
 
   /* Layout improvements */
@@ -200,11 +202,13 @@
   }
 
   .page-content {
-    @apply flex-1 overflow-y-auto;
+    @apply flex-1 overflow-y-auto overflow-x-hidden;
+    max-height: calc(100vh - 180px); /* Account for header and bottom nav */
   }
 
   .scrollable-content {
     @apply overflow-y-auto flex-1;
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
   }
 
   /* Better spacing for mobile */

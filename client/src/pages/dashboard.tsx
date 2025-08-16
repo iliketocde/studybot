@@ -64,8 +64,12 @@ export default function Dashboard() {
       subjectId: subject.id,
       sessionType: 'study'
     });
-    // Navigate to subject detail (placeholder for now)
-    console.log(`Opening ${subject.name} study session`);
+    // Navigate to subjects page to show available content
+    navigate('/subjects');
+    toast({
+      title: `${subject.name} Selected`,
+      description: "Ready to start studying! Check out games and activities.",
+    });
   };
 
   const handleQuickAction = (action: string) => {
@@ -77,9 +81,15 @@ export default function Dashboard() {
         navigate('/games');
         break;
       case 'focus':
-        // Start focus timer (placeholder)
-        console.log('Starting focus timer');
+        // Navigate to subjects for focused studying
+        navigate('/subjects');
+        toast({
+          title: "Focus Mode",
+          description: "Select a subject to start focused studying!",
+        });
         break;
+      default:
+        console.log('Unknown action:', action);
     }
   };
 
@@ -140,7 +150,11 @@ export default function Dashboard() {
         <div className="section-spacing content-safe-wide">
           {/* Daily Challenge Banner */}
           <div className="-mt-6">
-            <div className="gradient-secondary rounded-xl p-4 text-white shadow-lg">
+            <button 
+              className="w-full gradient-secondary rounded-xl p-4 text-white shadow-lg text-left hover:scale-105 transition-transform duration-200"
+              onClick={() => navigate('/games')}
+              data-testid="button-daily-challenge"
+            >
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h3 className="font-semibold">Daily Challenge</h3>
@@ -156,7 +170,7 @@ export default function Dashboard() {
                   style={{ width: `${dailyChallengeProgress}%` }}
                 />
               </div>
-            </div>
+            </button>
           </div>
 
           {/* Quick Actions */}

@@ -87,7 +87,8 @@ export default function Subjects() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 px-6 py-6 space-y-6">
+      <div className="page-content">
+        <div className="section-spacing content-safe-wide">
         {/* Weekly Progress Chart */}
         <div className="bg-white dark:bg-card rounded-xl p-4 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -95,8 +96,8 @@ export default function Subjects() {
             <TrendingUp className="w-5 h-5 text-primary" />
           </div>
           <ProgressChart 
-            data={progress.length > 0 ? progress.map(p => p.xpEarned || 0) : [0, 0, 0, 0, 0]} 
-            labels={progress.length > 0 ? progress.map(p => p.subject?.charAt(0) || "?") : ["M", "T", "W", "T", "F"]}
+            data={progress.length > 0 ? progress.map(p => p.xp || 0) : [0, 0, 0, 0, 0]} 
+            labels={progress.length > 0 ? progress.map(p => p.subject?.name?.charAt(0) || "?") : ["M", "T", "W", "T", "F"]}
           />
         </div>
 
@@ -184,6 +185,7 @@ export default function Subjects() {
               })}
             </div>
           )}
+        </div>
         </div>
       </div>
 
