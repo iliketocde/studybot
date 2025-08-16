@@ -61,14 +61,8 @@ export default function Subjects() {
   };
 
   const handleSubjectClick = (subject: Subject) => {
-    const lessons = curriculumContent[subject.name]?.lessons || [];
-    if (lessons.length > 0) {
-      // Open first lesson in a new tab
-      window.open(lessons[0].url, '_blank');
-    } else {
-      // Fallback to games page
-      navigate('/games');
-    }
+    // Navigate to internal lesson system
+    navigate(`/subjects/${encodeURIComponent(subject.name)}/lessons`);
   };
 
   const handleLessonClick = (url: string) => {

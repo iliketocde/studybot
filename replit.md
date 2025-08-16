@@ -50,6 +50,14 @@ Preferred communication style: Simple, everyday language.
 - **Gamification**: XP rewards, achievement badges, streaks, and leaderboards
 - **Content Integration**: Games tied to curriculum subjects and learning objectives
 
+### Internal Lesson System
+- **Khan Academy-Style Lessons**: Self-contained educational content within the app
+- **Lesson Types**: Video lessons, reading materials, and interactive exercises
+- **Content Structure**: Structured markdown content with embedded exercises and XP rewards
+- **Progress Tracking**: Individual lesson completion and subject-level progress
+- **Exercise System**: Multiple-choice questions with explanations and immediate feedback
+- **Difficulty Progression**: Beginner to advanced lessons with unlock requirements
+
 ## External Dependencies
 
 ### Core Services

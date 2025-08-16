@@ -17,6 +17,7 @@ import Login from "@/pages/login";
 import Signup from "@/pages/signup";
 import TeacherDashboard from "@/pages/teacher-dashboard";
 import LiveGames from "@/pages/live-games";
+import SubjectLessons from "@/pages/subject-lessons";
 import NotFound from "@/pages/not-found";
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -85,6 +86,13 @@ function Router() {
         <AuthGuard>
           <LiveGames />
         </AuthGuard>
+      </Route>
+      <Route path="/subjects/:subjectName/lessons">
+        {(params) => (
+          <AuthGuard>
+            <SubjectLessons subjectName={decodeURIComponent(params.subjectName)} />
+          </AuthGuard>
+        )}
       </Route>
       {/* Fallback to 404 */}
       <Route component={NotFound} />
