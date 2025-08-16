@@ -142,6 +142,20 @@
   position: relative;
   overflow-x: hidden;
   background: hsl(var(--background));
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ensure full-height layout */
+html, body, #root {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 /* Tablet styles (768px and up) */

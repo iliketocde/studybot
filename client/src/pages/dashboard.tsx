@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { User, UserProgress, Subject } from "@/lib/types";
+import { User, UserProgress, Subject } from "@shared/schema";
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -24,6 +24,12 @@ export default function Dashboard() {
   // Fetch user progress
   const { data: progressData, isLoading: progressLoading } = useQuery<{ progress: UserProgress[] }>({
     queryKey: ["/api/progress"],
+  });
+
+  // Fetch subjects data
+  const { data: subjectsData } = useQuery<{ subjects: Subject[] }>({
+    queryKey: ["/api/subjects"],
+    retry: false,
   });
 
   // Start study session mutation
@@ -56,6 +62,7 @@ export default function Dashboard() {
 
   const user = userData?.user;
   const progress = progressData?.progress || [];
+  const subjects = subjectsData?.subjects || [];
 
   if (!user) {
     navigate("/login");
@@ -102,7 +109,7 @@ export default function Dashboard() {
   const dailyChallengeProgress = 67; // 2/3 games completed
 
   return (
-    <div className="mobile-container">
+    <div className="mobile-container min-h-screen flex flex-col">
       {/* Status Bar */}
       <div className="status-bar">
         <span>9:41</span>
@@ -166,14 +173,14 @@ export default function Dashboard() {
             <div className="text-xs opacity-80">Coins</div>
           </div>
           <div>
-            <div className="text-2xl font-bold" data-testid="text-badges">{(user.badges || []).length}</div>
+            <div className="text-2xl font-bold" data-testid="text-badges">{Array.isArray(user.badges) ? user.badges.length : 0}</div>
             <div className="text-xs opacity-80">Badges</div>
           </div>
         </div>
       </div>
 
-      {/* Scrollable Content */}
-      <div className="page-content">
+      {/* Scrollable Content - Full Page Fill */}
+      <div className="page-content flex-1 overflow-y-auto">
         <div className="section-spacing content-safe-wide">
           {/* Daily Challenge Banner */}
           <div className="-mt-6">
@@ -280,27 +287,27 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="mobile-grid-2">
-                {progress.slice(0, 4).map((item) => {
-                  if (!item.subject) return null;
+                {progress.slice(0, 4).map((prog) => {
+                  // Find the corresponding subject
+                  const subject = subjects.find(s => s.id === prog.subjectId);
+                  if (!subject) return null;
                   
                   return (
                     <SubjectCard
-                      key={item.id}
-                      name={item.subject.name}
-                      icon={item.subject.icon}
-                      color={item.subject.color}
-                      level={item.level}
-                      progress={item.progress}
-                      onClick={() => handleSubjectClick(item.subject!)}
+                      key={prog.id}
+                      subject={subject}
+                      progress={prog.progress}
+                      onClick={() => handleSubjectClick(subject)}
                     />
                   );
-                })}
+                }).filter(Boolean)}
               </div>
             )}
           </div>
         </div>
       </div>
 
+      {/* Fixed Footer Components */}
       <BottomNavigation />
       <AIAssistant currentPage="dashboard" context="User dashboard with stats and quick actions" />
     </div>

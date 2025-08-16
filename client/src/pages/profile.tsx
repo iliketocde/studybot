@@ -42,8 +42,17 @@ export default function Profile() {
   const user = userData?.user as User;
   const subjects = (subjectsData?.subjects as Subject[]) || [];
   
-  if (!user) {
-    return <div>Loading...</div>;
+  if (!user || isLoading) {
+    return (
+      <div className="mobile-container">
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-center">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-gray-600 dark:text-gray-400">Loading profile...</p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   useEffect(() => {
