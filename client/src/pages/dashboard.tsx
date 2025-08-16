@@ -120,15 +120,15 @@ export default function Dashboard() {
         {/* Stats Row */}
         <div className="flex justify-between text-center">
           <div>
-            <div className="text-2xl font-bold" data-testid="text-streak">{user.streak}</div>
+            <div className="text-2xl font-bold" data-testid="text-streak">{user.streak || 0}</div>
             <div className="text-xs opacity-80">Day Streak</div>
           </div>
           <div>
-            <div className="text-2xl font-bold" data-testid="text-xp">{user.xp.toLocaleString()}</div>
+            <div className="text-2xl font-bold" data-testid="text-xp">{(user.xp || 0).toLocaleString()}</div>
             <div className="text-xs opacity-80">Total XP</div>
           </div>
           <div>
-            <div className="text-2xl font-bold" data-testid="text-badges">{user.badges.length}</div>
+            <div className="text-2xl font-bold" data-testid="text-badges">{(user.badges || []).length}</div>
             <div className="text-xs opacity-80">Badges</div>
           </div>
         </div>
