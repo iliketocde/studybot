@@ -16,6 +16,8 @@ export const users = pgTable("users", {
   coins: integer("coins").notNull().default(0),
   badges: jsonb("badges").notNull().default([]),
   darkMode: boolean("dark_mode").notNull().default(false),
+  currentTheme: varchar("current_theme", { length: 50 }).default("default-purple"),
+  unlockedThemes: jsonb("unlocked_themes").notNull().default(["default-purple"]),
   // New account type fields
   accountType: varchar("account_type", { enum: ["personal", "family", "school"] }).default("personal"),
   userRole: varchar("user_role", { enum: ["student", "teacher", "parent", "admin"] }).default("student"),

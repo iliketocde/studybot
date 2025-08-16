@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { ObjectUploader } from "@/components/ObjectUploader";
+import { ThemeCustomizer } from "@/components/theme-customizer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +40,11 @@ export default function Profile() {
   });
 
   const user = userData?.user as User;
-  const subjects = subjectsData?.subjects as Subject[] || [];
+  const subjects = (subjectsData?.subjects as Subject[]) || [];
+  
+  if (!user) {
+    return <div>Loading...</div>;
+  }
 
   useEffect(() => {
     if (user) {
@@ -299,6 +304,25 @@ export default function Profile() {
                 {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
               </Button>
             )}
+          </CardContent>
+        </Card>
+
+        {/* Theme Customization */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Trophy className="w-5 h-5" />
+                <span>Theme Customization</span>
+              </div>
+              <ThemeCustomizer user={user} />
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Personalize your StudyQuest experience with themes that unlock as you progress!
+              Complete lessons, earn badges, and gain XP to unlock new colors and backgrounds.
+            </p>
           </CardContent>
         </Card>
 

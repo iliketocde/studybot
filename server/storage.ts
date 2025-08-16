@@ -24,6 +24,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  updateUserTheme(userId: string, themeId: string): Promise<User | undefined>;
   updateProgress(userId: string, subjectName: string, updates: any): Promise<any>;
   
   // Subject methods
@@ -174,6 +175,25 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
+  async updateUserTheme(userId: string, themeId: string): Promise<User | undefined> {
+    // Get current user to preserve unlocked themes
+    const currentUser = await this.getUser(userId);
+    if (!currentUser) return undefined;
+    
+    const currentUnlocked = Array.isArray(currentUser.unlockedThemes) ? currentUser.unlockedThemes : ["default-purple"];
+    const newUnlocked = currentUnlocked.includes(themeId) ? currentUnlocked : [...currentUnlocked, themeId];
+    
+    const [user] = await db
+      .update(users)
+      .set({ 
+        currentTheme: themeId,
+        unlockedThemes: newUnlocked
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user || undefined;
+  }
+
   // Subject methods
   async getSubjects(): Promise<Subject[]> {
     return await db.select().from(subjects);
@@ -216,6 +236,44 @@ export class DatabaseStorage implements IStorage {
       .where(eq(userProgress.id, id))
       .returning();
     return progress || undefined;
+  }
+
+  async updateProgress(userId: string, subjectName: string, updates: any): Promise<any> {
+    // Find the subject by name
+    const [subject] = await db.select().from(subjects).where(eq(subjects.name, subjectName));
+    if (!subject) {
+      throw new Error(`Subject '${subjectName}' not found`);
+    }
+
+    // Find or create user progress for this subject
+    let [progress] = await db
+      .select()
+      .from(userProgress)
+      .where(and(eq(userProgress.userId, userId), eq(userProgress.subjectId, subject.id)));
+
+    if (!progress) {
+      // Create new progress record
+      [progress] = await db
+        .insert(userProgress)
+        .values({
+          userId,
+          subjectId: subject.id,
+          level: 1,
+          progress: 0,
+          xp: 0,
+          ...updates
+        })
+        .returning();
+    } else {
+      // Update existing progress
+      [progress] = await db
+        .update(userProgress)
+        .set(updates)
+        .where(eq(userProgress.id, progress.id))
+        .returning();
+    }
+
+    return progress;
   }
 
   // Game methods

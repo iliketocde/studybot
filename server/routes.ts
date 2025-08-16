@@ -140,6 +140,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Theme customization endpoint
+  app.post("/api/user/theme", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    const { themeId } = req.body;
+    
+    try {
+      await storage.updateUserTheme(userId, themeId);
+      const user = await storage.getUser(userId);
+      res.json({ success: true, theme: { id: themeId }, user });
+    } catch (error) {
+      console.error("Error updating user theme:", error);
+      res.status(500).json({ message: "Failed to update theme" });
+    }
+  });
+
   // Game routes
   app.get("/api/games", async (req, res) => {
     try {
