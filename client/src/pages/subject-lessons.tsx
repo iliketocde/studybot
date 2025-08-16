@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { PageTransition, StaggerContainer, StaggerItem } from "@/components/PageTransition";
+import { ConfettiCelebration, QuickCelebration } from "@/components/confetti-celebration";
 import { 
   ArrowLeft, 
   Play, 
@@ -17,7 +19,10 @@ import {
   Video,
   FileText,
   Target,
-  Trophy
+  Trophy,
+  Zap,
+  Heart,
+  Sparkles
 } from "lucide-react";
 
 interface Lesson {
@@ -48,260 +53,285 @@ interface SubjectLessonsProps {
   subjectName: string;
 }
 
-// Sample lesson data - in real app this would come from API
+// Fun, engaging lesson data
 const getLessonsForSubject = (subject: string): Lesson[] => {
   const mathLessons: Lesson[] = [
     {
       id: "math-1",
-      title: "Introduction to Algebra",
-      description: "Learn the basics of algebraic expressions and variables",
-      duration: 15,
+      title: "Algebra Adventure: Meet the Mystery Letters! 🔍",
+      description: "Discover how letters become math superheroes in disguise!",
+      duration: 10,
       difficulty: 'beginner',
-      type: 'video',
+      type: 'interactive',
       isCompleted: false,
       isLocked: false,
-      videoUrl: "/videos/algebra-intro.mp4",
       content: `
-# Introduction to Algebra
+# 🎭 Welcome to Algebra Adventure!
 
-Algebra is a branch of mathematics that uses letters and symbols to represent numbers and quantities in formulas and equations.
+Think of algebra like a fun mystery game! 🕵️‍♀️
 
-## What is a Variable?
-A variable is a letter (like x, y, or z) that represents an unknown number. For example:
-- x + 5 = 12
-- In this equation, x is the variable
+## 🎯 Meet the Mystery Letters
+Instead of boring numbers, we use **mystery letters** like x, y, and z. These letters are hiding numbers inside them!
 
-## Basic Algebraic Expressions
-An algebraic expression is a combination of variables, numbers, and operations:
-- 3x + 2 (three times x plus two)
-- 2y - 5 (two times y minus five)
-- x² + 4x + 3 (x squared plus four x plus three)
+🔍 **Example**: If x = 5, then x is just wearing a disguise - it's really the number 5!
 
-## Key Rules
-1. Variables can represent any number
-2. We can add, subtract, multiply, and divide with variables
-3. The goal is often to find the value of the variable
+## 🎮 How to Play the Algebra Game
+- **x + 5 = 12** means "some mystery number plus 5 equals 12"
+- Your job: Figure out what x is hiding! (Hint: it's 7!)
+
+## 🚀 Power Moves You Can Do
+✨ Add mystery letters: x + 2
+⚡ Multiply them: 3x (that's 3 times whatever x is!)
+🎯 Mix it up: 2x + 5
+
+Ready to become an algebra detective? Let's solve some mysteries!
       `,
       exercises: [
         {
           id: "ex1",
-          question: "If x = 5, what is the value of 2x + 3?",
+          question: "🕵️ Detective Challenge! If x = 5, what's 2x + 3?",
           type: "multiple-choice",
           options: ["10", "13", "8", "15"],
           correctAnswer: 1,
-          explanation: "When x = 5, we substitute: 2(5) + 3 = 10 + 3 = 13"
+          explanation: "Great detective work! 🎉 When x = 5: 2×5 + 3 = 10 + 3 = 13. You cracked the code!"
         },
         {
           id: "ex2",
-          question: "Which of these is an algebraic expression?",
+          question: "🎯 Which one has a mystery letter (variable)?",
           type: "multiple-choice",
           options: ["5 + 3", "x + 7", "12", "9 - 4"],
           correctAnswer: 1,
-          explanation: "x + 7 contains a variable (x), making it an algebraic expression"
+          explanation: "Perfect! 🌟 x + 7 has our mystery letter 'x' - that makes it algebraic!"
+        },
+        {
+          id: "ex3",
+          question: "🚀 If y = 10, what's y - 4?",
+          type: "multiple-choice",
+          options: ["6", "14", "40", "4"],
+          correctAnswer: 0,
+          explanation: "Awesome! 🎊 y - 4 = 10 - 4 = 6. You're becoming an algebra master!"
         }
       ],
-      xpReward: 100
+      xpReward: 150
     },
     {
       id: "math-2",
-      title: "Solving Linear Equations",
-      description: "Master the art of solving equations with one variable",
-      duration: 20,
+      title: "Equation Escape Room! 🗝️",
+      description: "Unlock the secrets by isolating the mystery variable!",
+      duration: 12,
       difficulty: 'beginner',
       type: 'interactive',
       isCompleted: false,
       isLocked: true,
       content: `
-# Solving Linear Equations
+# 🏃‍♀️ Welcome to the Equation Escape Room!
 
-A linear equation is an equation where the variable has a power of 1. Examples:
-- x + 5 = 12
-- 2y - 3 = 7
-- 4z + 1 = 13
+You're trapped! The only way out is to solve equations and find the mystery numbers! 🔐
 
-## Steps to Solve Linear Equations
-1. **Isolate the variable** - Get the variable by itself on one side
-2. **Use inverse operations** - Add/subtract, multiply/divide to both sides
-3. **Check your answer** - Substitute back into the original equation
+## 🎯 Your Mission
+Free the variable! Get it all alone on one side of the equation.
 
-## Example: Solve x + 5 = 12
-1. Subtract 5 from both sides: x + 5 - 5 = 12 - 5
-2. Simplify: x = 7
-3. Check: 7 + 5 = 12 ✓
+## 🛠️ Your Escape Tools
+- **Opposite Actions**: If someone adds 5, you subtract 5!
+- **Balance Rule**: Whatever you do to one side, do to the other!
+- **The Check**: Always test your answer!
 
-## Example: Solve 2x = 10
-1. Divide both sides by 2: 2x ÷ 2 = 10 ÷ 2
-2. Simplify: x = 5
-3. Check: 2(5) = 10 ✓
+## 🚀 Escape Example: x + 5 = 12
+1. 🎯 Goal: Get x alone
+2. ⚡ Action: Subtract 5 from BOTH sides
+3. 🧮 Result: x = 7
+4. ✅ Check: 7 + 5 = 12 ✓ ESCAPE SUCCESSFUL!
+
+## 🏆 Pro Escape Tips
+- Addition? Use subtraction to escape!
+- Multiplication? Use division to break free!
+- Always check your escape route!
+
+Ready to break out? Let's solve some equation puzzles!
       `,
       exercises: [
         {
-          id: "ex3",
-          question: "Solve: x + 8 = 15",
+          id: "ex4",
+          question: "🔓 ESCAPE CHALLENGE: Solve x + 8 = 15",
           type: "multiple-choice",
           options: ["7", "23", "8", "15"],
           correctAnswer: 0,
-          explanation: "Subtract 8 from both sides: x = 15 - 8 = 7"
+          explanation: "🎉 ESCAPED! You subtracted 8 from both sides: x = 15 - 8 = 7. Freedom!"
         },
         {
-          id: "ex4",
-          question: "Solve: 3x = 21",
+          id: "ex5",
+          question: "🚨 FINAL ESCAPE: Solve 3x = 21",
           type: "multiple-choice",
           options: ["7", "18", "24", "63"],
           correctAnswer: 0,
-          explanation: "Divide both sides by 3: x = 21 ÷ 3 = 7"
+          explanation: "🏆 MASTER ESCAPE ARTIST! You divided both sides by 3: x = 21 ÷ 3 = 7!"
+        },
+        {
+          id: "ex6",
+          question: "🎯 BONUS ESCAPE: Solve y - 6 = 9",
+          type: "multiple-choice",
+          options: ["15", "3", "54", "1.5"],
+          correctAnswer: 0,
+          explanation: "🌟 INCREDIBLE! You added 6 to both sides: y = 9 + 6 = 15. You're unstoppable!"
         }
       ],
-      xpReward: 150
+      xpReward: 200
     }
   ];
 
   const scienceLessons: Lesson[] = [
     {
       id: "science-1",
-      title: "The Scientific Method",
-      description: "Learn how scientists investigate and understand our world",
-      duration: 12,
+      title: "Become a Science Detective! 🔬",
+      description: "Solve mysteries like a real scientist - step by step!",
+      duration: 8,
       difficulty: 'beginner',
-      type: 'reading',
+      type: 'interactive',
       isCompleted: false,
       isLocked: false,
       content: `
-# The Scientific Method
+# 🕵️‍♀️ Welcome, Science Detective!
 
-The scientific method is a systematic way of learning about the world around us and answering questions.
+Every great scientist is really a detective solving nature's mysteries! 🌟
 
-## Steps of the Scientific Method
+## 🔍 Your Detective Toolkit (The Scientific Method)
 
-### 1. Observation
-Scientists start by observing something interesting in the natural world.
-*Example: "I notice that plants grow toward the window."*
+### 1. 👀 **OBSERVE** - Notice Something Cool!
+"Whoa! That plant is leaning toward the window like it's trying to say hi to the sun!" ☀️🪴
 
-### 2. Question
-Form a question based on your observation.
-*Example: "Why do plants grow toward windows?"*
+### 2. ❓ **ASK** - Get Curious!
+"Why is that plant doing the window wiggle?"
 
-### 3. Hypothesis
-Make an educated guess (hypothesis) about the answer.
-*Example: "Plants grow toward windows because they need light."*
+### 3. 🤔 **GUESS** - Make Your Best Detective Guess!
+"Maybe plants are secretly solar-powered and need sunlight to party!"
 
-### 4. Experiment
-Design and conduct an experiment to test your hypothesis.
-*Example: Put some plants in dark rooms and others by windows.*
+### 4. 🧪 **TEST** - Run Your Experiment!
+Put one plant by the window, one in a dark closet. Wait and see what happens!
 
-### 5. Analysis
-Look at your results and see what they tell you.
-*Example: Plants by windows grew normally, plants in dark rooms grew slowly.*
+### 5. 📊 **ANALYZE** - Check Your Clues!
+Window plant = Happy and growing! Closet plant = Sad and droopy...
 
-### 6. Conclusion
-Decide if your hypothesis was supported or not.
-*Example: "My hypothesis was correct - plants do need light to grow properly."*
+### 6. 🎯 **CONCLUDE** - Crack the Case!
+"Case closed! Plants definitely need light to thrive!"
 
-## Why is this important?
-The scientific method helps us:
-- Make reliable discoveries
-- Avoid bias and errors
-- Build knowledge systematically
-- Understand cause and effect
+## 🏆 Why Being a Science Detective Rocks
+- Solve real-world mysteries!
+- Avoid fake news and bad info
+- Make amazing discoveries
+- Understand how everything works!
+
+Ready to solve your first case?
       `,
       exercises: [
         {
           id: "sci-ex1",
-          question: "What is the first step of the scientific method?",
+          question: "🔍 Detective Challenge: What's the FIRST thing a science detective does?",
           type: "multiple-choice",
-          options: ["Hypothesis", "Observation", "Experiment", "Conclusion"],
+          options: ["Make a guess", "Look around and notice things", "Do an experiment", "Write a conclusion"],
           correctAnswer: 1,
-          explanation: "The scientific method always starts with making an observation about the natural world."
+          explanation: "🎯 Perfect detective instincts! You always start by OBSERVING - noticing what's happening around you!"
         },
         {
           id: "sci-ex2",
-          question: "A hypothesis is...",
+          question: "🤔 What's a hypothesis in detective terms?",
           type: "multiple-choice",
-          options: ["A proven fact", "An educated guess", "The final answer", "A type of experiment"],
+          options: ["The final answer", "Your best educated guess", "A proven fact", "A type of microscope"],
           correctAnswer: 1,
-          explanation: "A hypothesis is an educated guess that can be tested through experimentation."
+          explanation: "🌟 Brilliant! A hypothesis is your best detective guess before you test it out!"
+        },
+        {
+          id: "sci-ex3",
+          question: "🧪 Why do science detectives test their guesses?",
+          type: "multiple-choice",
+          options: ["To prove they're always right", "To find out if their guess is correct", "To make things complicated", "To use cool equipment"],
+          correctAnswer: 1,
+          explanation: "🏆 Exactly! Testing helps us discover if our detective guess was right or if we need to investigate more!"
         }
       ],
-      xpReward: 80
+      xpReward: 120
     }
   ];
 
   const englishLessons: Lesson[] = [
     {
       id: "english-1",
-      title: "Parts of Speech",
-      description: "Master nouns, verbs, adjectives, and more",
-      duration: 18,
+      title: "Word Squad Heroes! 🦸‍♀️",
+      description: "Meet the superhero words that make sentences awesome!",
+      duration: 10,
       difficulty: 'beginner',
       type: 'interactive',
       isCompleted: false,
       isLocked: false,
       content: `
-# Parts of Speech
+# 🦸‍♀️ Welcome to Word Squad Academy!
 
-Every word in English belongs to a category called a "part of speech." Understanding these helps you build better sentences.
+Every sentence is like a superhero team! Each word has a special power! 💪
 
-## The 8 Main Parts of Speech
+## 🌟 Meet Your Word Squad Heroes
 
-### 1. Nouns
-Words that name people, places, things, or ideas.
-*Examples: dog, school, happiness, Maria*
+### 🏷️ **NOUN** - The Name Heroes
+They name everything! People, places, things, and ideas.
+*Team: puppy, pizza, friendship, Maria*
 
-### 2. Verbs
-Words that show action or state of being.
-*Examples: run, jump, is, seems*
+### ⚡ **VERB** - The Action Heroes  
+They bring the energy! They DO things or ARE things.
+*Team: jump, dance, is, sparkles*
 
-### 3. Adjectives
-Words that describe nouns.
-*Examples: big, red, beautiful, fast*
+### 🎨 **ADJECTIVE** - The Description Heroes
+They make nouns look amazing!
+*Team: fluffy, purple, gigantic, delicious*
 
-### 4. Adverbs
-Words that describe verbs, adjectives, or other adverbs.
-*Examples: quickly, very, carefully, extremely*
+### 🚀 **ADVERB** - The Boost Heroes
+They power up verbs and adjectives!
+*Team: quickly, super, carefully, incredibly*
 
-### 5. Pronouns
-Words that replace nouns.
-*Examples: he, she, it, they, we*
+### 🎭 **PRONOUN** - The Substitute Heroes
+They jump in to replace nouns!
+*Team: he, she, it, they, we*
 
-### 6. Prepositions
-Words that show relationships between other words.
-*Examples: in, on, under, beside, through*
+### 🌉 **PREPOSITION** - The Location Heroes
+They show where things are!
+*Team: under, beside, through, on*
 
-### 7. Conjunctions
-Words that connect other words or groups of words.
-*Examples: and, but, or, because*
+### 🔗 **CONJUNCTION** - The Connection Heroes
+They link words together!
+*Team: and, but, or, because*
 
-### 8. Interjections
-Words that express strong emotion.
-*Examples: Wow! Ouch! Hey! Amazing!*
+### 🎉 **INTERJECTION** - The Emotion Heroes
+They express BIG feelings!
+*Team: Wow! Awesome! Oops! Yay!*
 
-## Practice Sentence
-"The quick brown fox jumps over the lazy dog."
-- The, the: articles (special adjectives)
-- quick, brown, lazy: adjectives
-- fox, dog: nouns
-- jumps: verb
-- over: preposition
+## 🎯 Hero Squad in Action:
+"The fluffy cat quickly jumped over the fence!"
+Can you spot each hero's role?
       `,
       exercises: [
         {
           id: "eng-ex1",
-          question: "In the sentence 'The cat ran quickly,' what part of speech is 'quickly'?",
+          question: "🚀 In 'The cat ran quickly,' which hero describes HOW the cat ran?",
           type: "multiple-choice",
-          options: ["Noun", "Verb", "Adjective", "Adverb"],
+          options: ["Noun Hero", "Verb Hero", "Adjective Hero", "Adverb Hero"],
           correctAnswer: 3,
-          explanation: "'Quickly' describes HOW the cat ran, making it an adverb."
+          explanation: "🎯 Perfect! 'Quickly' is an ADVERB HERO - it powers up the verb 'ran' by telling us HOW!"
         },
         {
           id: "eng-ex2",
-          question: "Which word is a pronoun?",
+          question: "🎭 Which word is a PRONOUN HERO (substitute hero)?",
           type: "multiple-choice",
           options: ["House", "They", "Beautiful", "Running"],
           correctAnswer: 1,
-          explanation: "'They' is a pronoun because it can replace a noun (like 'the students')."
+          explanation: "🌟 Amazing! 'They' is a PRONOUN HERO - it can substitute for any group of people!"
+        },
+        {
+          id: "eng-ex3",
+          question: "🏷️ Which hero would 'rainbow' be?",
+          type: "multiple-choice",
+          options: ["Noun Hero", "Verb Hero", "Adjective Hero", "Adverb Hero"],
+          correctAnswer: 0,
+          explanation: "🎉 Fantastic! 'Rainbow' is a NOUN HERO because it names a beautiful thing in the sky!"
         }
       ],
-      xpReward: 120
+      xpReward: 140
     }
   ];
 
@@ -324,6 +354,9 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
   const [lessonProgress, setLessonProgress] = useState(0);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [showQuickCelebration, setShowQuickCelebration] = useState(false);
+  const [correctAnswers, setCorrectAnswers] = useState(0);
 
   const lessons = getLessonsForSubject(subjectName);
   const completedLessons = lessons.filter(l => l.isCompleted).length;
@@ -336,6 +369,9 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
     setSelectedAnswer(null);
     setShowExplanation(false);
     setLessonProgress(0);
+    setShowConfetti(false);
+    setShowQuickCelebration(false);
+    setCorrectAnswers(0);
   };
 
   const handleAnswerSelect = (answerIndex: number) => {
@@ -351,21 +387,38 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
     const isCorrect = selectedAnswer === currentExercise.correctAnswer;
     
     if (isCorrect) {
-      // Award points, update progress
+      setCorrectAnswers(prev => prev + 1);
+      setShowQuickCelebration(true);
+      
+      // Show full confetti for every 2nd correct answer or final question
+      if ((correctAnswers + 1) % 2 === 0 || currentExerciseIndex === selectedLesson!.exercises.length - 1) {
+        setTimeout(() => setShowConfetti(true), 500);
+      }
+      
       const newProgress = ((currentExerciseIndex + 1) / selectedLesson!.exercises.length) * 100;
       setLessonProgress(newProgress);
+      
+      // Hide quick celebration after a moment
+      setTimeout(() => setShowQuickCelebration(false), 1500);
     }
   };
 
   const handleNextExercise = () => {
+    setShowConfetti(false);
+    
     if (currentExerciseIndex < selectedLesson!.exercises.length - 1) {
       setCurrentExerciseIndex(currentExerciseIndex + 1);
       setSelectedAnswer(null);
       setShowExplanation(false);
     } else {
-      // Lesson completed
-      setSelectedLesson(null);
-      // In real app, mark lesson as completed via API
+      // Lesson completed - show final celebration
+      setShowConfetti(true);
+      setTimeout(() => {
+        setSelectedLesson(null);
+        setCorrectAnswers(0);
+        setShowConfetti(false);
+        // In real app, mark lesson as completed via API
+      }, 3000);
     }
   };
 
@@ -398,6 +451,11 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
           <span>{selectedLesson.title}</span>
           <span>🔋 📶</span>
         </div>
+
+        <ConfettiCelebration 
+          show={showConfetti} 
+          onComplete={() => setShowConfetti(false)} 
+        />
 
         <PageTransition>
           <div className="p-6 space-y-6">
@@ -443,11 +501,12 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
                   
                   <Button
                     onClick={() => setCurrentExerciseIndex(0)}
-                    className="w-full mt-6 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                    className="w-full mt-6 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transform hover:scale-105 transition-all"
                     data-testid="button-start-exercises"
                   >
-                    Start Practice Exercises
-                    <Target className="w-4 h-4 ml-2" />
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    Start Your Challenge!
+                    <Zap className="w-4 h-4 ml-2" />
                   </Button>
                 </CardContent>
               </Card>
@@ -465,7 +524,10 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <h3 className="text-lg font-medium">{currentExercise.question}</h3>
+                  <h3 className="text-lg font-medium flex items-center">
+                    {currentExercise.question}
+                    <QuickCelebration show={showQuickCelebration} />
+                  </h3>
                   
                   <div className="space-y-2">
                     {currentExercise.options?.map((option, index) => (
@@ -490,11 +552,29 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
                   </div>
 
                   {showExplanation && (
-                    <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <p className="text-sm text-blue-800 dark:text-blue-200">
-                        <strong>Explanation:</strong> {currentExercise.explanation}
+                    <motion.div 
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className={`p-4 rounded-lg border ${
+                        selectedAnswer === currentExercise.correctAnswer
+                          ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+                          : 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800'
+                      }`}
+                    >
+                      <p className={`text-sm ${
+                        selectedAnswer === currentExercise.correctAnswer
+                          ? 'text-green-800 dark:text-green-200'
+                          : 'text-orange-800 dark:text-orange-200'
+                      }`}>
+                        {selectedAnswer === currentExercise.correctAnswer && (
+                          <span className="inline-flex items-center mr-2">
+                            <Heart className="w-4 h-4 mr-1" />
+                            <strong>Awesome!</strong>
+                          </span>
+                        )}
+                        {currentExercise.explanation}
                       </p>
-                    </div>
+                    </motion.div>
                   )}
 
                   <div className="flex space-x-3">
@@ -502,18 +582,20 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
                       <Button
                         onClick={handleSubmitAnswer}
                         disabled={selectedAnswer === null}
-                        className="flex-1"
+                        className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 transform hover:scale-105 transition-all"
                         data-testid="button-submit-answer"
                       >
-                        Submit Answer
+                        <Zap className="w-4 h-4 mr-2" />
+                        Check My Answer!
                       </Button>
                     ) : (
                       <Button
                         onClick={handleNextExercise}
-                        className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                        className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 transform hover:scale-105 transition-all"
                         data-testid="button-next-exercise"
                       >
-                        {currentExerciseIndex < selectedLesson.exercises.length - 1 ? 'Next Question' : 'Complete Lesson'}
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        {currentExerciseIndex < selectedLesson.exercises.length - 1 ? 'Next Challenge!' : 'Finish Strong! 🏆'}
                         <CheckCircle className="w-4 h-4 ml-2" />
                       </Button>
                     )}
