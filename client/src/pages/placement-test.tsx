@@ -301,12 +301,18 @@ export default function PlacementTest({ subjectName }: PlacementTestProps = {}) 
 
           <div className="space-y-3">
             <Button 
-              onClick={() => navigate(`/subjects/${encodeURIComponent(subject)}/lessons`)}
+              onClick={() => {
+                if (subject === "English" || subject === "Reading") {
+                  navigate('/books');
+                } else {
+                  navigate(`/subjects/${encodeURIComponent(subject)}/lessons`);
+                }
+              }}
               className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
               size="lg"
             >
               <BookOpen className="w-5 h-5 mr-2" />
-              Start {subject} Lessons
+              {subject === "English" || subject === "Reading" ? "Start Reading" : `Start ${subject} Lessons`}
             </Button>
 
             <Button 

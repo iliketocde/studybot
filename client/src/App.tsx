@@ -126,7 +126,14 @@ function Router() {
       <Route path="/subjects/:subjectName/placement-test">
         {(params) => (
           <AuthGuard>
-            <PlacementTest />
+            <PlacementTest subjectName={decodeURIComponent(params.subjectName)} />
+          </AuthGuard>
+        )}
+      </Route>
+      <Route path="/placement-test/:subjectName">
+        {(params) => (
+          <AuthGuard>
+            <PlacementTest subjectName={decodeURIComponent(params.subjectName)} />
           </AuthGuard>
         )}
       </Route>
