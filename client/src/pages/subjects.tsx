@@ -65,13 +65,22 @@ export default function Subjects() {
   };
 
   const handleSubjectClick = (subject: Subject) => {
-    // Navigate to internal lesson system
-    navigate(`/subjects/${encodeURIComponent(subject.name)}/lessons`);
+    // For English/Reading subject, go directly to books, otherwise go to lessons
+    if (subject.name === "English" || subject.name === "Reading") {
+      navigate('/books');
+    } else {
+      navigate(`/subjects/${encodeURIComponent(subject.name)}/lessons`);
+    }
   };
 
   const handleLessonClick = (subjectName: string, lessonId: string) => {
-    // Navigate to internal lesson viewer instead of external links
-    navigate(`/subjects/${encodeURIComponent(subjectName)}/lessons/${lessonId}`);
+    // For English, navigate to books instead of lessons
+    if (subjectName === "English" || subjectName === "Reading") {
+      navigate('/books');
+    } else {
+      // Navigate to internal lesson viewer for other subjects
+      navigate(`/subjects/${encodeURIComponent(subjectName)}/lessons/${lessonId}`);
+    }
   };
 
   if (subjectsLoading || isLoading) {
@@ -152,12 +161,16 @@ export default function Subjects() {
                       <Button 
                         onClick={(e) => {
                           e.stopPropagation();
-                          navigate(`/subjects/${encodeURIComponent(subject.name)}/lessons`);
+                          if (subject.name === "English" || subject.name === "Reading") {
+                            navigate('/books');
+                          } else {
+                            navigate(`/subjects/${encodeURIComponent(subject.name)}/lessons`);
+                          }
                         }}
                         className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-xs h-8"
                         size="sm"
                       >
-                        📚 Lessons
+                        {subject.name === "English" || subject.name === "Reading" ? "📖 Books" : "📚 Lessons"}
                       </Button>
                       <Button 
                         onClick={(e) => {
@@ -244,7 +257,7 @@ export default function Subjects() {
                           size="sm" 
                           className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
                         >
-                          Start
+                          {subjectName === "English" ? "Read" : "Start"}
                         </Button>
                       </div>
                     </div>

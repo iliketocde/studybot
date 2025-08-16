@@ -109,6 +109,13 @@ function Router() {
           </AuthGuard>
         )}
       </Route>
+      <Route path="/subjects/:subjectName/reading">
+        {(params) => (
+          <AuthGuard>
+            <Books />
+          </AuthGuard>
+        )}
+      </Route>
       <Route path="/subjects/:subjectName/games">
         {(params) => (
           <AuthGuard>
