@@ -174,7 +174,15 @@
   .mobile-container {
     @apply max-w-md mx-auto min-h-screen shadow-xl relative flex flex-col;
     background-color: hsl(var(--background));
-    padding-bottom: 80px; /* Space for bottom navigation */
+    padding-bottom: 85px; /* Space for bottom navigation */
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .pb-safe {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
   .status-bar {

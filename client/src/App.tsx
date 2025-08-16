@@ -35,7 +35,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (error || !data?.user) {
+  if (error || !data || !('user' in data)) {
     return <Login />;
   }
 
