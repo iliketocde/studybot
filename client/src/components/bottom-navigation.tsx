@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { Home, Gamepad2, Bot, TrendingUp, User } from "lucide-react";
+import { Home, Book, Gamepad2, Bot, User } from "lucide-react";
 
 interface BottomNavigationProps {
   className?: string;
@@ -10,9 +10,9 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
 
   const tabs = [
     { id: "dashboard", label: "Home", icon: Home, path: "/" },
+    { id: "subjects", label: "Subjects", icon: Book, path: "/subjects" },
     { id: "games", label: "Games", icon: Gamepad2, path: "/games" },
-    { id: "ai-tutor", label: "AI Tutor", icon: Bot, path: "/ai-tutor" },
-    { id: "progress", label: "Progress", icon: TrendingUp, path: "/progress" },
+    { id: "ai-assistant", label: "AI Assistant", icon: Bot, path: "/ai-tutor" },
     { id: "profile", label: "Profile", icon: User, path: "/profile" },
   ];
 

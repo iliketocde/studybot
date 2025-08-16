@@ -8,9 +8,9 @@ import { useQuery } from "@tanstack/react-query";
 
 // Pages
 import Dashboard from "@/pages/dashboard";
+import Subjects from "@/pages/subjects";
 import Games from "@/pages/games";
 import AITutor from "@/pages/ai-tutor";
-import Progress from "@/pages/progress";
 import Profile from "@/pages/profile";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
@@ -50,6 +50,11 @@ function Router() {
           <Dashboard />
         </AuthGuard>
       </Route>
+      <Route path="/subjects">
+        <AuthGuard>
+          <Subjects />
+        </AuthGuard>
+      </Route>
       <Route path="/games">
         <AuthGuard>
           <Games />
@@ -58,11 +63,6 @@ function Router() {
       <Route path="/ai-tutor">
         <AuthGuard>
           <AITutor />
-        </AuthGuard>
-      </Route>
-      <Route path="/progress">
-        <AuthGuard>
-          <Progress />
         </AuthGuard>
       </Route>
       <Route path="/profile">

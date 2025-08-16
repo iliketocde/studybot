@@ -95,8 +95,8 @@ export default function Dashboard() {
       </div>
 
       {/* Header with User Info */}
-      <div className="gradient-primary px-6 py-6 text-white">
-        <div className="flex items-center justify-between mb-4">
+      <div className="gradient-primary content-safe-wide text-white page-header">
+        <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
               <i className="fas fa-user text-lg" />
@@ -109,7 +109,7 @@ export default function Dashboard() {
           <Button
             variant="ghost"
             size="sm"
-            className="bg-white bg-opacity-20 hover:bg-white hover:bg-opacity-30 p-2 rounded-lg"
+            className="bg-white bg-opacity-20 hover:bg-white hover:bg-opacity-30 p-3 rounded-lg"
             onClick={() => navigate('/profile')}
             data-testid="button-settings"
           >
@@ -118,7 +118,7 @@ export default function Dashboard() {
         </div>
         
         {/* Stats Row */}
-        <div className="flex justify-between text-center">
+        <div className="mobile-grid-3 text-center">
           <div>
             <div className="text-2xl font-bold" data-testid="text-streak">{user.streak || 0}</div>
             <div className="text-xs opacity-80">Day Streak</div>
@@ -134,90 +134,117 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Daily Challenge Banner */}
-      <div className="mx-6 -mt-6 mb-6">
-        <div className="gradient-secondary rounded-xl p-4 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold">Daily Challenge</h3>
-              <p className="text-sm opacity-90">Complete 3 Math games</p>
-            </div>
-            <div className="text-right">
-              <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                <Trophy className="w-6 h-6" />
+      {/* Scrollable Content */}
+      <div className="page-content">
+        <div className="section-spacing content-safe-wide">
+          {/* Daily Challenge Banner */}
+          <div className="-mt-6">
+            <div className="gradient-secondary rounded-xl p-4 text-white shadow-lg">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="font-semibold">Daily Challenge</h3>
+                  <p className="text-sm opacity-90">Complete 3 Math games</p>
+                </div>
+                <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                  <Trophy className="w-6 h-6" />
+                </div>
+              </div>
+              <div className="bg-white bg-opacity-20 rounded-full h-2">
+                <div 
+                  className="bg-white h-2 rounded-full transition-all duration-500"
+                  style={{ width: `${dailyChallengeProgress}%` }}
+                />
               </div>
             </div>
           </div>
-          <div className="mt-3 bg-white bg-opacity-20 rounded-full h-2">
-            <div 
-              className="bg-white h-2 rounded-full transition-all duration-500"
-              style={{ width: `${dailyChallengeProgress}%` }}
-            />
+
+          {/* Quick Actions */}
+          <div>
+            <h2 className="text-lg font-bold mb-4 text-primary-contrast">Quick Actions</h2>
+            <div className="mobile-grid-3">
+              <Button
+                variant="ghost"
+                className="mobile-card-interactive flex-col element-spacing h-auto py-4"
+                onClick={() => handleQuickAction('ai-tutor')}
+                data-testid="button-ai-tutor"
+              >
+                <i className="fas fa-robot text-2xl text-primary" />
+                <div className="text-sm font-medium">AI Tutor</div>
+              </Button>
+              <Button
+                variant="ghost"
+                className="mobile-card-interactive flex-col element-spacing h-auto py-4"
+                onClick={() => handleQuickAction('games')}
+                data-testid="button-games"
+              >
+                <i className="fas fa-gamepad text-2xl text-green-500" />
+                <div className="text-sm font-medium">Games</div>
+              </Button>
+              <Button
+                variant="ghost"
+                className="mobile-card-interactive flex-col element-spacing h-auto py-4"
+                onClick={() => handleQuickAction('focus')}
+                data-testid="button-focus"
+              >
+                <i className="fas fa-clock text-2xl text-pink-500" />
+                <div className="text-sm font-medium">Focus</div>
+              </Button>
+            </div>
+          </div>
+
+          {/* Subjects Section */}
+          <div className="bottom-safe-area">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-primary-contrast">Your Subjects</h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-primary"
+                onClick={() => navigate('/subjects')}
+                data-testid="button-view-all-subjects"
+              >
+                View All
+              </Button>
+            </div>
+            
+            {progress.length === 0 ? (
+              <div className="mobile-card text-center py-8">
+                <Target className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-secondary-contrast mb-2">
+                  No subjects found
+                </h3>
+                <p className="text-muted-contrast mb-4">
+                  Configure your grade and subjects to get started
+                </p>
+                <Button 
+                  onClick={() => navigate('/profile')}
+                  data-testid="button-setup-subjects"
+                  className="mobile-button"
+                >
+                  Set Up Subjects
+                </Button>
+              </div>
+            ) : (
+              <div className="mobile-grid-2">
+                {progress.slice(0, 4).map((item) => {
+                  if (!item.subject) return null;
+                  
+                  return (
+                    <SubjectCard
+                      key={item.id}
+                      name={item.subject.name}
+                      icon={item.subject.icon}
+                      color={item.subject.color}
+                      level={item.level}
+                      progress={item.progress}
+                      onClick={() => handleSubjectClick(item.subject!)}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="px-6 mb-6">
-        <div className="flex space-x-4">
-          <Button
-            variant="ghost"
-            className="flex-1 bg-primary-50 dark:bg-primary/20 p-4 rounded-xl h-auto flex-col space-y-2 hover:bg-primary-100 dark:hover:bg-primary/30"
-            onClick={() => handleQuickAction('ai-tutor')}
-            data-testid="button-ai-tutor"
-          >
-            <i className="fas fa-robot text-2xl text-primary mb-2" />
-            <div className="text-sm font-medium">AI Tutor</div>
-          </Button>
-          <Button
-            variant="ghost"
-            className="flex-1 bg-green-50 dark:bg-green-900 dark:bg-opacity-20 p-4 rounded-xl h-auto flex-col space-y-2 hover:bg-green-100 dark:hover:bg-green-800 dark:hover:bg-opacity-30"
-            onClick={() => handleQuickAction('games')}
-            data-testid="button-games"
-          >
-            <i className="fas fa-gamepad text-2xl text-green-500 mb-2" />
-            <div className="text-sm font-medium">Games</div>
-          </Button>
-          <Button
-            variant="ghost"
-            className="flex-1 bg-pink-50 dark:bg-pink-900 dark:bg-opacity-20 p-4 rounded-xl h-auto flex-col space-y-2 hover:bg-pink-100 dark:hover:bg-pink-800 dark:hover:bg-opacity-30"
-            onClick={() => handleQuickAction('focus')}
-            data-testid="button-focus"
-          >
-            <i className="fas fa-clock text-2xl text-pink-500 mb-2" />
-            <div className="text-sm font-medium">Focus</div>
-          </Button>
-        </div>
-      </div>
-
-      {/* Subjects Grid */}
-      <div className="px-6 bottom-safe-area">
-        <h2 className="text-lg font-bold mb-4">Your Subjects</h2>
-        
-        {progress.length === 0 ? (
-          <div className="text-center py-8">
-            <Target className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600 dark:text-gray-400">No subjects found. Please check your grade settings.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4">
-            {progress.map((item) => {
-              if (!item.subject) return null;
-              
-              return (
-                <SubjectCard
-                  key={item.id}
-                  name={item.subject.name}
-                  icon={item.subject.icon}
-                  color={item.subject.color}
-                  level={item.level}
-                  progress={item.progress}
-                  onClick={() => handleSubjectClick(item.subject!)}
-                />
-              );
-            })}
-          </div>
-        )}
       </div>
 
       <BottomNavigation />

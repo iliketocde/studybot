@@ -1,0 +1,41 @@
+Review the current app UI and make the following changes:
+
+1. **General Layout Fixes:**
+   - Ensure all components are properly aligned and centered using Flexbox.
+   - Add consistent padding and margin so components do not overlap.
+   - Make sure content respects SafeAreaView for both iOS and Android.
+   - Use a clean layout hierarchy: main container > section > element.
+   - Apply consistent font sizes and button styles across all screens.
+
+2. **Navigation & Structure:**
+   - Implement or fix the bottom navigation bar with 5 main tabs:
+       [Home], [Subjects], [Games], [AI Assistant], [Profile].
+   - Each tab should have its own screen and not overlap with others.
+   - Ensure navigation transitions smoothly without visual glitches.
+
+3. **Screen Layout Adjustments:**
+   - **Home (Dashboard):** 
+       - Center progress bar, streak tracker, and quick action buttons in a scrollable view.
+       - Add spacing between cards and elements.
+   - **Subjects:** 
+       - Grid layout for subjects with equal spacing.
+       - Subject detail page should have a header, topic list, and progress bars aligned properly.
+   - **Games:** 
+       - Featured banner at top, then list of games with proper padding.
+   - **AI Assistant:** 
+       - Chat bubbles aligned (left for AI, right for user).
+       - Add padding between messages.
+   - **Profile:** 
+       - Center profile picture and stats.
+       - List settings in a clean vertical list with spacing.
+
+4. **Styling & Theme:**
+   - Apply consistent colors: primary (blue), secondary (green), background (white), dark mode support.
+   - Use rounded corners for buttons and cards.
+   - Ensure text contrasts well with background (accessibility).
+   - Make sure buttons have large tap areas.
+
+5. **Additional Fixes:**
+   - Use scrollable containers where content overflows.
+   - Add placeholder components for missing sections.
+   - Remove any overlapping or floating elements that don’t align with layout.

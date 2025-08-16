@@ -1,0 +1,89 @@
+You are helping me build 5 educational mini-games in React Native (using Expo) for an iOS and Android app. Each game should be modular, reusable, and easy to extend later. Include placeholder questions, images, and game logic. Use functional components with hooks (React useState, useEffect). Add comments for future AI integration.
+
+---
+
+### GENERAL REQUIREMENTS
+- Each game in its own file (e.g., SpeedQuiz.js, MemoryMatch.js).
+- Use React Navigation (Stack or Modal) to navigate between games.
+- Use React Native Animated for smooth effects.
+- Responsive layout for both portrait and landscape.
+- Minimal styling now, but keep structure clean for future UI improvements.
+- Add placeholder JSON for questions or data in each game.
+
+---
+
+### GAMES:
+
+#### 1. SPEED QUIZ
+- Timed 60-second multiple-choice quiz.
+- Points:
+    - Correct answer: +10
+    - Answer under 3s: +5 bonus
+- Show timer countdown, current score, and question count.
+- At the end, show Game Over screen with score.
+- **Placeholder question format:**
+    ```json
+    [
+      { "question": "What is 2 + 2?", "options": ["3", "4", "5", "6"], "answer": "4" }
+    ]
+    ```
+- Add comments like `// TODO: AI-generated questions here`
+
+---
+
+#### 2. MEMORY MATCH
+- 4x4 grid of cards (easy mode).
+- Each card has a term or definition; player flips two at a time.
+- Match term with correct definition.
+- Track number of moves and time taken.
+- Use React Native Animated for card flip effect.
+- Use placeholder pairs like:
+    ```json
+    [
+      { "term": "Photosynthesis", "definition": "Plants make food from sunlight" }
+    ]
+    ```
+
+---
+
+#### 3. TOWER DEFENSE LEARNING (Simplified)
+- A static path with enemy icons (e.g., emoji monsters).
+- Answering correctly adds a tower on the path.
+- Wrong answer reduces health (start with 3 lives).
+- End game if all enemies pass or health = 0.
+- Placeholder enemies: "🐍", "🕷️"
+- Towers: "🏰"
+- Questions: simple math or science.
+
+---
+
+#### 4. GUESS THE PICTURE
+- Display a blurred image that clears gradually every 2 seconds.
+- Player guesses before image is fully clear for higher score.
+- Use 3-4 placeholder images (e.g., animal, map, object).
+- Input field for guesses, check correctness, and score accordingly.
+
+---
+
+#### 5. STREAK SAVER CHALLENGE
+- Trigger manually for now (button to start).
+- 5 quick questions in 30 seconds.
+- If user answers 4/5 correctly, they keep their streak.
+- Otherwise, streak resets.
+- Show timer and question number.
+- Placeholder questions from JSON.
+
+---
+
+### BASE CODE REQUIREMENTS
+- Implement **Speed Quiz** fully with placeholder questions.
+- For the other 4 games, create the **skeleton structure**:
+    - Header
+    - Game state (useState)
+    - Placeholder UI (grid for Memory Match, blurred image for Guess the Picture, etc.)
+- Add `// TODO` comments where future functionality will go.
+
+Write clean, modular code so we can later:
+- Add AI-based questions
+- Add animations
+- Add multiplayer features

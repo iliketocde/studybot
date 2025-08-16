@@ -4,7 +4,7 @@ import { Bot } from "lucide-react";
 
 export default function AITutor() {
   return (
-    <div className="mobile-container flex flex-col h-screen">
+    <div className="mobile-container">
       {/* Status Bar */}
       <div className="status-bar">
         <span>9:41</span>
@@ -13,11 +13,11 @@ export default function AITutor() {
       </div>
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-primary-500 to-indigo-600 px-6 py-6 text-white flex-shrink-0">
-        <div className="flex items-center justify-between">
+      <div className="bg-gradient-to-r from-primary-500 to-indigo-600 content-safe-wide text-white page-header">
+        <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-bold">AI Tutor</h1>
-            <p className="text-sm opacity-90">Your personal learning assistant</p>
+            <h1 className="text-2xl font-bold">AI Assistant</h1>
+            <p className="text-sm opacity-90">Your personal learning companion</p>
           </div>
           <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
             <Bot className="w-6 h-6" />
@@ -26,7 +26,7 @@ export default function AITutor() {
       </div>
 
       {/* Chat Interface */}
-      <div className="flex-1 flex flex-col min-h-0">
+      <div className="page-content">
         <ChatInterface
           subject="General"
           onSuggestionClick={(suggestion) => {

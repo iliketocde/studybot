@@ -122,7 +122,7 @@ export default function Profile() {
       </div>
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-6 py-6 text-white">
+      <div className="bg-gradient-to-r from-indigo-500 to-purple-600 content-safe-wide text-white page-header">
         <div className="text-center">
           <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-3">
             <User className="w-10 h-10" />
@@ -132,88 +132,97 @@ export default function Profile() {
         </div>
       </div>
 
-      <div className="px-6 py-4 bottom-safe-area">
-        {/* Stats Overview */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
-            <div className="text-2xl font-bold text-primary" data-testid="text-profile-xp">
-              {(user.xp || 0).toLocaleString()}
-            </div>
-            <div className="text-xs text-gray-600 dark:text-gray-400">Total XP</div>
-          </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
-            <div className="text-2xl font-bold text-green-500" data-testid="text-profile-streak">
-              {user.streak || 0}
-            </div>
-            <div className="text-xs text-gray-600 dark:text-gray-400">Day Streak</div>
-          </div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
-            <div className="text-2xl font-bold text-pink-500" data-testid="text-profile-badges">
-              {(user.badges || []).length}
-            </div>
-            <div className="text-xs text-gray-600 dark:text-gray-400">Badges</div>
-          </div>
-        </div>
-
-        {/* Settings Menu */}
-        <div className="space-y-4">
-          {/* Dark Mode Toggle */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
-            <div className="flex items-center justify-between p-4">
-              <div className="flex items-center space-x-3">
-                {theme === 'dark' ? (
-                  <Moon className="w-5 h-5 text-indigo-500" />
-                ) : (
-                  <Sun className="w-5 h-5 text-yellow-500" />
-                )}
-                <span>Dark Mode</span>
+      {/* Scrollable Content */}
+      <div className="page-content">
+        <div className="section-spacing content-safe-wide">
+          {/* Stats Overview */}
+          <div>
+            <h2 className="text-lg font-bold text-primary-contrast mb-4">Overview</h2>
+            <div className="mobile-grid-3 text-center">
+              <div className="mobile-card">
+                <div className="text-2xl font-bold text-primary" data-testid="text-profile-xp">
+                  {(user.xp || 0).toLocaleString()}
+                </div>
+                <div className="text-xs text-secondary-contrast">Total XP</div>
               </div>
-              <Switch
-                checked={theme === 'dark'}
-                onCheckedChange={handleDarkModeToggle}
-                data-testid="switch-dark-mode"
-              />
+              <div className="mobile-card">
+                <div className="text-2xl font-bold text-green-500" data-testid="text-profile-streak">
+                  {user.streak || 0}
+                </div>
+                <div className="text-xs text-secondary-contrast">Day Streak</div>
+              </div>
+              <div className="mobile-card">
+                <div className="text-2xl font-bold text-pink-500" data-testid="text-profile-badges">
+                  {(user.badges || []).length}
+                </div>
+                <div className="text-xs text-secondary-contrast">Badges</div>
+              </div>
             </div>
           </div>
 
-          {/* Other Settings */}
-          {menuItems.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <div key={index} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
+          {/* Settings Menu */}
+          <div className="bottom-safe-area">
+            <h2 className="text-lg font-bold text-primary-contrast mb-4">Settings</h2>
+            <div className="card-spacing">
+              {/* Dark Mode Toggle */}
+              <div className="mobile-card">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    {theme === 'dark' ? (
+                      <Moon className="w-5 h-5 text-indigo-500" />
+                    ) : (
+                      <Sun className="w-5 h-5 text-yellow-500" />
+                    )}
+                    <span className="text-primary-contrast">Dark Mode</span>
+                  </div>
+                  <Switch
+                    checked={theme === 'dark'}
+                    onCheckedChange={handleDarkModeToggle}
+                    data-testid="switch-dark-mode"
+                  />
+                </div>
+              </div>
+
+              {/* Other Settings */}
+              {menuItems.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <div key={index} className="mobile-card-interactive">
+                    <Button
+                      variant="ghost"
+                      className="w-full flex items-center justify-between text-left h-auto p-0"
+                      onClick={item.action}
+                      data-testid={`button-${item.label.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <Icon className={`w-5 h-5 ${item.color}`} />
+                        <span className="text-primary-contrast">{item.label}</span>
+                      </div>
+                      <i className="fas fa-chevron-right text-muted-contrast text-sm" />
+                    </Button>
+                  </div>
+                );
+              })}
+
+              {/* Logout Button */}
+              <div className="mobile-card-interactive">
                 <Button
                   variant="ghost"
-                  className="w-full flex items-center justify-between p-4 text-left h-auto"
-                  onClick={item.action}
-                  data-testid={`button-${item.label.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}`}
+                  className="w-full flex items-center justify-between text-left h-auto p-0 text-red-500 hover:text-red-600"
+                  onClick={handleLogout}
+                  disabled={logoutMutation.isPending}
+                  data-testid="button-logout"
                 >
                   <div className="flex items-center space-x-3">
-                    <Icon className={`w-5 h-5 ${item.color}`} />
-                    <span>{item.label}</span>
+                    <LogOut className="w-5 h-5" />
+                    <span>{logoutMutation.isPending ? 'Logging out...' : 'Log Out'}</span>
                   </div>
-                  <i className="fas fa-chevron-right text-gray-400 text-sm" />
+                  {logoutMutation.isPending && (
+                    <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
+                  )}
                 </Button>
               </div>
-            );
-          })}
-
-          {/* Logout Button */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
-            <Button
-              variant="ghost"
-              className="w-full flex items-center justify-between p-4 text-left h-auto text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900 dark:hover:bg-opacity-20"
-              onClick={handleLogout}
-              disabled={logoutMutation.isPending}
-              data-testid="button-logout"
-            >
-              <div className="flex items-center space-x-3">
-                <LogOut className="w-5 h-5" />
-                <span>{logoutMutation.isPending ? 'Logging out...' : 'Log Out'}</span>
-              </div>
-              {logoutMutation.isPending && (
-                <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-              )}
-            </Button>
+            </div>
           </div>
         </div>
       </div>

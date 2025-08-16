@@ -172,17 +172,92 @@
 
 @layer utilities {
   .mobile-container {
-    @apply max-w-md mx-auto min-h-screen shadow-xl relative;
+    @apply max-w-md mx-auto min-h-screen shadow-xl relative flex flex-col;
     background-color: hsl(var(--background));
     padding-bottom: 80px; /* Space for bottom navigation */
   }
 
   .status-bar {
-    @apply px-4 py-2 text-white text-sm flex justify-between;
+    @apply px-4 py-2 text-white text-sm flex justify-between flex-shrink-0;
     background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
   }
 
   .bottom-safe-area {
     @apply pb-20;
+  }
+
+  /* Layout improvements */
+  .page-header {
+    @apply flex-shrink-0;
+  }
+
+  .page-content {
+    @apply flex-1 overflow-y-auto;
+  }
+
+  .scrollable-content {
+    @apply overflow-y-auto flex-1;
+  }
+
+  /* Better spacing for mobile */
+  .section-spacing {
+    @apply space-y-6;
+  }
+
+  .card-spacing {
+    @apply space-y-4;
+  }
+
+  .element-spacing {
+    @apply space-y-3;
+  }
+
+  /* Consistent button sizing for mobile */
+  .mobile-button {
+    @apply min-h-12 px-4 py-3 rounded-xl font-medium;
+  }
+
+  .mobile-button-large {
+    @apply min-h-14 px-6 py-4 rounded-xl font-semibold;
+  }
+
+  /* Grid layouts for mobile */
+  .mobile-grid-2 {
+    @apply grid grid-cols-2 gap-4;
+  }
+
+  .mobile-grid-3 {
+    @apply grid grid-cols-3 gap-3;
+  }
+
+  /* Card styles */
+  .mobile-card {
+    @apply bg-white dark:bg-card rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800;
+  }
+
+  .mobile-card-interactive {
+    @apply mobile-card transition-all duration-200 hover:shadow-md hover:scale-105 cursor-pointer;
+  }
+
+  /* Safe areas for content */
+  .content-safe {
+    @apply px-4 py-3;
+  }
+
+  .content-safe-wide {
+    @apply px-6 py-4;
+  }
+
+  /* Text contrast improvements */
+  .text-primary-contrast {
+    @apply text-gray-900 dark:text-gray-100;
+  }
+
+  .text-secondary-contrast {
+    @apply text-gray-600 dark:text-gray-400;
+  }
+
+  .text-muted-contrast {
+    @apply text-gray-500 dark:text-gray-500;
   }
 }
