@@ -24,6 +24,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  updateProgress(userId: string, subjectName: string, updates: any): Promise<any>;
   
   // Subject methods
   getSubjects(): Promise<Subject[]>;

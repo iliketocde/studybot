@@ -19,6 +19,7 @@ import TeacherDashboard from "@/pages/teacher-dashboard";
 import LiveGames from "@/pages/live-games";
 import SubjectLessons from "@/pages/subject-lessons";
 import SubjectGames from "@/pages/subject-games";
+import PlacementTest from "@/pages/placement-test";
 import NotFound from "@/pages/not-found";
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -99,6 +100,13 @@ function Router() {
         {(params) => (
           <AuthGuard>
             <SubjectGames subjectName={decodeURIComponent(params.subjectName)} />
+          </AuthGuard>
+        )}
+      </Route>
+      <Route path="/subjects/:subjectName/placement-test">
+        {(params) => (
+          <AuthGuard>
+            <PlacementTest />
           </AuthGuard>
         )}
       </Route>

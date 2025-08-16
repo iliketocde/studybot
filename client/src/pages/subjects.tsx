@@ -140,7 +140,7 @@ export default function Subjects() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="grid grid-cols-2 gap-1">
+                  <div className="grid grid-cols-2 gap-1 mb-2">
                     <Button 
                       onClick={(e) => {
                         e.stopPropagation();
@@ -162,6 +162,21 @@ export default function Subjects() {
                       🎮 Games
                     </Button>
                   </div>
+                  
+                  {/* Placement Test Button */}
+                  {!(subjectProgress?.placementTestCompleted) && (
+                    <Button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/subjects/${encodeURIComponent(subject.name)}/placement-test`);
+                      }}
+                      variant="outline"
+                      className="w-full text-xs py-1 border-orange-300 text-orange-600 hover:bg-orange-50"
+                      size="sm"
+                    >
+                      🎯 Take Placement Test
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             );

@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Trophy, Target, Zap, Settings } from "lucide-react";
+import { Trophy, Target, Zap, Settings, Coins } from "lucide-react";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { AIAssistant } from "@/components/ai-assistant";
 import { SubjectCard } from "@/components/subject-card";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -120,19 +121,26 @@ export default function Dashboard() {
               <p className="text-sm opacity-90" data-testid="text-grade">Grade {user.grade}</p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="bg-white bg-opacity-20 hover:bg-white hover:bg-opacity-30 p-3 rounded-lg"
-            onClick={() => navigate('/profile')}
-            data-testid="button-settings"
-          >
-            <Settings className="w-5 h-5" />
-          </Button>
+          <div className="flex items-center space-x-2">
+            <div className="flex items-center bg-white bg-opacity-20 rounded-lg px-3 py-2">
+              <Coins className="w-4 h-4 mr-1 text-yellow-300" />
+              <span className="text-sm font-bold">{user.coins || 0}</span>
+            </div>
+            <ThemeToggle />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="bg-white bg-opacity-20 hover:bg-white hover:bg-opacity-30 p-3 rounded-lg"
+              onClick={() => navigate('/profile')}
+              data-testid="button-settings"
+            >
+              <Settings className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
         
         {/* Stats Row */}
-        <div className="mobile-grid-3 text-center">
+        <div className="grid grid-cols-4 gap-4 text-center">
           <div>
             <div className="text-2xl font-bold" data-testid="text-streak">{user.streak || 0}</div>
             <div className="text-xs opacity-80">Day Streak</div>
@@ -140,6 +148,10 @@ export default function Dashboard() {
           <div>
             <div className="text-2xl font-bold" data-testid="text-xp">{(user.xp || 0).toLocaleString()}</div>
             <div className="text-xs opacity-80">Total XP</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold" data-testid="text-coins">{(user.coins || 0).toLocaleString()}</div>
+            <div className="text-xs opacity-80">Coins</div>
           </div>
           <div>
             <div className="text-2xl font-bold" data-testid="text-badges">{(user.badges || []).length}</div>

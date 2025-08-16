@@ -43,7 +43,12 @@ export const userProgress = pgTable("user_progress", {
   progress: integer("progress").notNull().default(0),
   xp: integer("xp").notNull().default(0),
   completedTopics: jsonb("completed_topics").notNull().default([]),
+  completedLessons: jsonb("completed_lessons").notNull().default([]),
+  dailyLessonsCompleted: integer("daily_lessons_completed").notNull().default(0),
+  lastStreakUpdate: timestamp("last_streak_update"),
   lastStudied: timestamp("last_studied"),
+  placementTestCompleted: boolean("placement_test_completed").default(false),
+  suggestedLevel: varchar("suggested_level").default("beginner"),
 });
 
 export const games = pgTable("games", {
@@ -65,8 +70,24 @@ export const studySessions = pgTable("study_sessions", {
   subjectId: varchar("subject_id"),
   duration: integer("duration").notNull(), // in minutes
   xpGained: integer("xp_gained").notNull().default(0),
-  sessionType: text("session_type").notNull(), // 'study', 'game', 'ai_chat'
+  coinsEarned: integer("coins_earned").notNull().default(0),
+  sessionType: text("session_type").notNull(), // 'study', 'game', 'ai_chat', 'lesson', 'placement_test'
+  lessonsCompleted: integer("lessons_completed").notNull().default(0),
+  streakMaintained: boolean("streak_maintained").default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Placement test schema
+export const placementTests = pgTable("placement_tests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  subjectId: varchar("subject_id").notNull(),
+  questions: jsonb("questions").notNull(),
+  answers: jsonb("answers").notNull(),
+  score: integer("score").notNull(),
+  totalQuestions: integer("total_questions").notNull(),
+  suggestedLevel: varchar("suggested_level").notNull(),
+  completedAt: timestamp("completed_at").notNull().defaultNow(),
 });
 
 export const aiConversations = pgTable("ai_conversations", {
