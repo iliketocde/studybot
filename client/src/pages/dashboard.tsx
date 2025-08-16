@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trophy, Target, Zap, Settings } from "lucide-react";
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { AIAssistant } from "@/components/ai-assistant";
 import { SubjectCard } from "@/components/subject-card";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
@@ -248,6 +249,7 @@ export default function Dashboard() {
       </div>
 
       <BottomNavigation />
+      <AIAssistant currentPage="dashboard" context="User dashboard with stats and quick actions" />
     </div>
   );
 }

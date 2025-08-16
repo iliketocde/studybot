@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { User, Moon, Sun, GraduationCap, Music, Shield, HelpCircle, LogOut } from "lucide-react";
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { AIAssistant } from "@/components/ai-assistant";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/components/theme-provider";
@@ -19,6 +20,12 @@ export default function Profile() {
   // Fetch user data
   const { data: userData, isLoading } = useQuery<{ user: UserType }>({
     queryKey: ["/api/auth/me"],
+  });
+
+  // Fetch user settings
+  const { data: settingsData } = useQuery({
+    queryKey: ["/api/user/settings"],
+    retry: false,
   });
 
   // Logout mutation
@@ -51,6 +58,10 @@ export default function Profile() {
   const handleDarkModeToggle = (enabled: boolean) => {
     toggleTheme();
     updatePreferencesMutation.mutate({ darkMode: enabled });
+  };
+
+  const handleAISuggestionsToggle = (enabled: boolean) => {
+    updatePreferencesMutation.mutate({ aiSuggestions: enabled });
   };
 
   const handleLogout = () => {
@@ -183,6 +194,26 @@ export default function Profile() {
                 </div>
               </div>
 
+              {/* AI Suggestions Toggle */}
+              <div className="mobile-card">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-5 h-5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                      <span className="text-white text-xs">🤖</span>
+                    </div>
+                    <div>
+                      <span className="text-primary-contrast">Luna Suggestions</span>
+                      <p className="text-xs text-muted-contrast">Get helpful hints and tips from Luna</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={settingsData?.aiSuggestions !== false}
+                    onCheckedChange={handleAISuggestionsToggle}
+                    data-testid="switch-ai-suggestions"
+                  />
+                </div>
+              </div>
+
               {/* Other Settings */}
               {menuItems.map((item, index) => {
                 const Icon = item.icon;
@@ -228,6 +259,7 @@ export default function Profile() {
       </div>
 
       <BottomNavigation />
+      <AIAssistant currentPage="profile" context={`User profile settings. Grade: ${user.grade}, XP: ${user.xp}, Streak: ${user.streak}`} />
     </div>
   );
 }

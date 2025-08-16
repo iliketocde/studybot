@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Book, Target, Clock, TrendingUp } from "lucide-react";
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { AIAssistant } from "@/components/ai-assistant";
 import { SubjectCard } from "@/components/subject-card";
 import { ProgressChart } from "@/components/progress-chart";
 import { Button } from "@/components/ui/button";
@@ -93,7 +94,10 @@ export default function Subjects() {
             <h2 className="text-lg font-semibold">This Week's Progress</h2>
             <TrendingUp className="w-5 h-5 text-primary" />
           </div>
-          <ProgressChart />
+          <ProgressChart 
+            data={progress.length > 0 ? progress.map(p => p.xpEarned || 0) : [0, 0, 0, 0, 0]} 
+            labels={progress.length > 0 ? progress.map(p => p.subject?.charAt(0) || "?") : ["M", "T", "W", "T", "F"]}
+          />
         </div>
 
         {/* Subject Grid */}
@@ -184,6 +188,7 @@ export default function Subjects() {
       </div>
 
       <BottomNavigation />
+      <AIAssistant currentPage="subjects" context={`User viewing subjects. Progress: ${progress.length} subjects tracked`} />
     </div>
   );
 }

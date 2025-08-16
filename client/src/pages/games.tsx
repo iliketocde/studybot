@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Coins, Star, Filter } from "lucide-react";
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { AIAssistant } from "@/components/ai-assistant";
 import { GameCard } from "@/components/game-card";
 import { GameRouter } from "@/components/GameRouter";
 import { Button } from "@/components/ui/button";
@@ -244,6 +245,7 @@ export default function Games() {
       </div>
 
       <BottomNavigation />
+      <AIAssistant currentPage="games" context="User browsing educational games. Available games: Speed Quiz, Memory Match, Tower Defense, Guess Picture, Streak Saver" />
     </div>
   );
 }

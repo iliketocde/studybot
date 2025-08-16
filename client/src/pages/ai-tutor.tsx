@@ -1,4 +1,5 @@
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { AIAssistant } from "@/components/ai-assistant";
 import { ChatInterface } from "@/components/chat-interface";
 import { Bot } from "lucide-react";
 
@@ -36,6 +37,7 @@ export default function AITutor() {
       </div>
 
       <BottomNavigation />
+      <AIAssistant currentPage="ai-tutor" context="User in AI tutor section for extended learning conversations" suggestions={false} />
     </div>
   );
 }
