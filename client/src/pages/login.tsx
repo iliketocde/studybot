@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { GRADES } from "@/lib/constants";
+import { BottomNavigation } from "@/components/bottom-navigation";
 
 export default function Login() {
   const [, navigate] = useLocation();
@@ -178,6 +179,8 @@ export default function Login() {
           </CardContent>
         </Card>
       </div>
+      
+      <BottomNavigation />
     </div>
   );
 }

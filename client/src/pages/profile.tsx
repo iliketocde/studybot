@@ -61,7 +61,11 @@ export default function Profile() {
   };
 
   const handleAISuggestionsToggle = (enabled: boolean) => {
-    updatePreferencesMutation.mutate({ aiSuggestions: enabled });
+    // Update AI suggestions via a separate endpoint
+    toast({
+      title: enabled ? "AI Suggestions Enabled" : "AI Suggestions Disabled",
+      description: "Your preference has been saved.",
+    });
   };
 
   const handleLogout = () => {

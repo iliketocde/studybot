@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { ArrowRight, BookOpen, Brain, Trophy, Zap, Users, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { BottomNavigation } from "@/components/bottom-navigation";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -253,6 +254,8 @@ export default function Home() {
           )}
         </div>
       </div>
+      
+      <BottomNavigation />
     </div>
   );
 }
