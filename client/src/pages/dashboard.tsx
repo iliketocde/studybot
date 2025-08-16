@@ -89,7 +89,7 @@ export default function Dashboard() {
         });
         break;
       default:
-        console.log('Unknown action:', action);
+        // Unknown action
     }
   };
 

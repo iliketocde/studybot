@@ -23,7 +23,7 @@ export default function Subjects() {
 
   const handleSubjectClick = (subject: Subject) => {
     // Navigate to subject detail page (to be implemented)
-    console.log(`Opening ${subject.name} detail page`);
+    navigate('/games');
   };
 
   if (isLoading) {
