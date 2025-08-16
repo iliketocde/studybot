@@ -22,7 +22,7 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express.js server
 - **API Design**: RESTful endpoints with structured JSON responses
 - **Data Layer**: Drizzle ORM with PostgreSQL database schema
-- **Storage**: In-memory storage implementation with interface for database abstraction
+- **Storage**: PostgreSQL database storage implementation using Drizzle ORM
 - **Session Management**: Express sessions with PostgreSQL session store
 
 ### Authentication & User Management

@@ -1,4 +1,6 @@
-import { type User, type InsertUser, type Subject, type UserProgress, type InsertUserProgress, type Game, type StudySession, type InsertStudySession, type AiConversation, type InsertAiConversation } from "@shared/schema";
+import { type User, type InsertUser, type Subject, type UserProgress, type InsertUserProgress, type Game, type StudySession, type InsertStudySession, type AiConversation, type InsertAiConversation, users, subjects, userProgress, games, studySessions, aiConversations } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -35,218 +37,211 @@ export interface IStorage {
   getUserAiConversations(userId: string): Promise<AiConversation[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private subjects: Map<string, Subject>;
-  private userProgress: Map<string, UserProgress>;
-  private games: Map<string, Game>;
-  private studySessions: Map<string, StudySession>;
-  private aiConversations: Map<string, AiConversation>;
 
+
+export class DatabaseStorage implements IStorage {
   constructor() {
-    this.users = new Map();
-    this.subjects = new Map();
-    this.userProgress = new Map();
-    this.games = new Map();
-    this.studySessions = new Map();
-    this.aiConversations = new Map();
     this.initializeData();
   }
 
-  private initializeData() {
-    // Initialize subjects for K-12
-    const subjects: Omit<Subject, 'id'>[] = [
-      { name: "Mathematics", icon: "fa-calculator", color: "blue", grade: "8", topics: ["Algebra", "Geometry", "Statistics"] },
-      { name: "Science", icon: "fa-flask", color: "green", grade: "8", topics: ["Biology", "Chemistry", "Physics"] },
-      { name: "English", icon: "fa-book", color: "purple", grade: "8", topics: ["Reading", "Writing", "Grammar"] },
-      { name: "History", icon: "fa-landmark", color: "orange", grade: "8", topics: ["World History", "American History", "Geography"] },
-    ];
+  private async initializeData() {
+    // Check if subjects already exist
+    const existingSubjects = await db.select().from(subjects);
+    if (existingSubjects.length === 0) {
+      // Initialize subjects for K-12
+      const subjectsData = [
+        { name: "Mathematics", icon: "fa-calculator", color: "blue", grade: "8", topics: ["Algebra", "Geometry", "Statistics"] },
+        { name: "Science", icon: "fa-flask", color: "green", grade: "8", topics: ["Biology", "Chemistry", "Physics"] },
+        { name: "English", icon: "fa-book", color: "purple", grade: "8", topics: ["Reading", "Writing", "Grammar"] },
+        { name: "History", icon: "fa-landmark", color: "orange", grade: "8", topics: ["World History", "American History", "Geography"] },
+      ];
 
-    subjects.forEach(subject => {
-      const id = randomUUID();
-      this.subjects.set(id, { ...subject, id });
-    });
+      await db.insert(subjects).values(subjectsData);
+    }
 
-    // Initialize games
-    const games: Omit<Game, 'id'>[] = [
-      {
-        name: "Memory Match",
-        description: "Match mathematical concepts with their definitions",
-        subject: "Mathematics",
-        icon: "fa-brain",
-        duration: 5,
-        xpReward: 150,
-        rating: 5,
-        players: 1200,
-        difficulty: "Easy"
-      },
-      {
-        name: "Word Puzzle",
-        description: "Solve vocabulary puzzles and word games",
-        subject: "English",
-        icon: "fa-puzzle-piece",
-        duration: 8,
-        xpReward: 200,
-        rating: 5,
-        players: 890,
-        difficulty: "Medium"
-      },
-      {
-        name: "Quiz Battle",
-        description: "Compete in real-time quizzes with other students",
-        subject: "Science",
-        icon: "fa-bolt",
-        duration: 10,
-        xpReward: 300,
-        rating: 5,
-        players: 2150,
-        difficulty: "Hard"
-      }
-    ];
+    // Check if games already exist
+    const existingGames = await db.select().from(games);
+    if (existingGames.length === 0) {
+      // Initialize games
+      const gamesData = [
+        {
+          name: "Memory Match",
+          description: "Match mathematical concepts with their definitions",
+          subject: "Mathematics",
+          icon: "fa-brain",
+          duration: 5,
+          xpReward: 150,
+          rating: 5,
+          players: 1200,
+          difficulty: "Easy"
+        },
+        {
+          name: "Word Puzzle",
+          description: "Solve vocabulary puzzles and word games",
+          subject: "English",
+          icon: "fa-puzzle-piece",
+          duration: 8,
+          xpReward: 200,
+          rating: 5,
+          players: 890,
+          difficulty: "Medium"
+        },
+        {
+          name: "Quiz Battle",
+          description: "Compete in real-time quizzes with other students",
+          subject: "Science",
+          icon: "fa-bolt",
+          duration: 10,
+          xpReward: 300,
+          rating: 5,
+          players: 2150,
+          difficulty: "Hard"
+        }
+      ];
 
-    games.forEach(game => {
-      const id = randomUUID();
-      this.games.set(id, { ...game, id });
-    });
+      await db.insert(games).values(gamesData);
+    }
   }
 
   // User methods
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.username === username);
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = {
-      ...insertUser,
-      id,
-      createdAt: new Date(),
-    };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
-    const user = this.users.get(id);
-    if (!user) return undefined;
-    
-    const updatedUser = { ...user, ...updates };
-    this.users.set(id, updatedUser);
-    return updatedUser;
+    const [user] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
   }
 
   // Subject methods
   async getSubjects(): Promise<Subject[]> {
-    return Array.from(this.subjects.values());
+    return await db.select().from(subjects);
   }
 
   async getSubjectsByGrade(grade: string): Promise<Subject[]> {
-    return Array.from(this.subjects.values()).filter(subject => subject.grade === grade);
+    return await db.select().from(subjects).where(eq(subjects.grade, grade));
   }
 
   async getSubject(id: string): Promise<Subject | undefined> {
-    return this.subjects.get(id);
+    const [subject] = await db.select().from(subjects).where(eq(subjects.id, id));
+    return subject || undefined;
   }
 
   // User Progress methods
   async getUserProgress(userId: string): Promise<UserProgress[]> {
-    return Array.from(this.userProgress.values()).filter(progress => progress.userId === userId);
+    return await db.select().from(userProgress).where(eq(userProgress.userId, userId));
   }
 
   async getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress | undefined> {
-    return Array.from(this.userProgress.values()).find(
-      progress => progress.userId === userId && progress.subjectId === subjectId
-    );
+    const [progress] = await db
+      .select()
+      .from(userProgress)
+      .where(and(eq(userProgress.userId, userId), eq(userProgress.subjectId, subjectId)));
+    return progress || undefined;
   }
 
   async createUserProgress(insertProgress: InsertUserProgress): Promise<UserProgress> {
-    const id = randomUUID();
-    const progress: UserProgress = {
-      ...insertProgress,
-      id,
-    };
-    this.userProgress.set(id, progress);
+    const [progress] = await db
+      .insert(userProgress)
+      .values(insertProgress)
+      .returning();
     return progress;
   }
 
   async updateUserProgress(id: string, updates: Partial<UserProgress>): Promise<UserProgress | undefined> {
-    const progress = this.userProgress.get(id);
-    if (!progress) return undefined;
-    
-    const updatedProgress = { ...progress, ...updates };
-    this.userProgress.set(id, updatedProgress);
-    return updatedProgress;
+    const [progress] = await db
+      .update(userProgress)
+      .set(updates)
+      .where(eq(userProgress.id, id))
+      .returning();
+    return progress || undefined;
   }
 
   // Game methods
   async getGames(): Promise<Game[]> {
-    return Array.from(this.games.values());
+    return await db.select().from(games);
   }
 
   async getGamesBySubject(subject: string): Promise<Game[]> {
-    return Array.from(this.games.values()).filter(game => game.subject === subject);
+    return await db.select().from(games).where(eq(games.subject, subject));
   }
 
   async getGame(id: string): Promise<Game | undefined> {
-    return this.games.get(id);
+    const [game] = await db.select().from(games).where(eq(games.id, id));
+    return game || undefined;
   }
 
   // Study Session methods
   async createStudySession(insertSession: InsertStudySession): Promise<StudySession> {
-    const id = randomUUID();
-    const session: StudySession = {
-      ...insertSession,
-      id,
-      createdAt: new Date(),
-    };
-    this.studySessions.set(id, session);
+    const [session] = await db
+      .insert(studySessions)
+      .values(insertSession)
+      .returning();
     return session;
   }
 
   async getUserStudySessions(userId: string, limit?: number): Promise<StudySession[]> {
-    const sessions = Array.from(this.studySessions.values())
-      .filter(session => session.userId === userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    
-    return limit ? sessions.slice(0, limit) : sessions;
+    const query = db
+      .select()
+      .from(studySessions)
+      .where(eq(studySessions.userId, userId))
+      .orderBy(studySessions.createdAt);
+
+    if (limit) {
+      return await query.limit(limit);
+    }
+
+    return await query;
   }
 
   // AI Conversation methods
   async createAiConversation(insertConversation: InsertAiConversation): Promise<AiConversation> {
-    const id = randomUUID();
-    const now = new Date();
-    const conversation: AiConversation = {
-      ...insertConversation,
-      id,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.aiConversations.set(id, conversation);
+    const [conversation] = await db
+      .insert(aiConversations)
+      .values(insertConversation)
+      .returning();
     return conversation;
   }
 
   async getAiConversation(id: string): Promise<AiConversation | undefined> {
-    return this.aiConversations.get(id);
+    const [conversation] = await db.select().from(aiConversations).where(eq(aiConversations.id, id));
+    return conversation || undefined;
   }
 
   async updateAiConversation(id: string, updates: Partial<AiConversation>): Promise<AiConversation | undefined> {
-    const conversation = this.aiConversations.get(id);
-    if (!conversation) return undefined;
-    
-    const updatedConversation = { ...conversation, ...updates, updatedAt: new Date() };
-    this.aiConversations.set(id, updatedConversation);
-    return updatedConversation;
+    const [conversation] = await db
+      .update(aiConversations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(aiConversations.id, id))
+      .returning();
+    return conversation || undefined;
   }
 
   async getUserAiConversations(userId: string): Promise<AiConversation[]> {
-    return Array.from(this.aiConversations.values())
-      .filter(conversation => conversation.userId === userId)
-      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    return await db
+      .select()
+      .from(aiConversations)
+      .where(eq(aiConversations.userId, userId))
+      .orderBy(aiConversations.updatedAt);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
