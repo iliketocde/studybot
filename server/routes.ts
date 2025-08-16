@@ -211,7 +211,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       res.json({ 
-        aiSuggestions: user.aiSuggestions !== false,
+        aiSuggestions: true, // Default to true since aiSuggestions field doesn't exist in schema
         darkMode: user.darkMode === true
       });
     } catch (error) {

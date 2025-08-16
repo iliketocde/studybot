@@ -1,25 +1,21 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Shield, Heart, RotateCcw, Trophy } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Shield, Zap, Heart, Trophy } from "lucide-react";
 
 interface Question {
+  id: number;
   question: string;
-  options: string[];
   answer: string;
+  subject: string;
 }
 
 interface Enemy {
   id: number;
-  emoji: string;
-  position: number; // 0-9 along the path
-  isAlive: boolean;
-}
-
-interface Tower {
-  id: number;
   position: number;
-  emoji: string;
+  health: number;
+  maxHealth: number;
+  question: Question;
 }
 
 interface TowerDefenseProps {
@@ -27,186 +23,251 @@ interface TowerDefenseProps {
   onBack: () => void;
 }
 
-// Placeholder questions - TODO: AI-generated questions here
-const PLACEHOLDER_QUESTIONS: Question[] = [
-  { question: "What is 3 + 4?", options: ["6", "7", "8", "9"], answer: "7" },
-  { question: "Which is larger: 0.5 or 0.3?", options: ["0.5", "0.3", "Same", "Cannot tell"], answer: "0.5" },
-  { question: "What gas do we breathe in?", options: ["Carbon Dioxide", "Oxygen", "Nitrogen", "Hydrogen"], answer: "Oxygen" },
-  { question: "How many legs does a spider have?", options: ["6", "8", "10", "12"], answer: "8" },
-  { question: "What is 12 ÷ 3?", options: ["3", "4", "5", "6"], answer: "4" },
-];
-
-// Enemy emojis
-const ENEMY_EMOJIS = ["🐍", "🕷️", "🦂", "🐛", "🦆"];
-
 export function TowerDefense({ onGameEnd, onBack }: TowerDefenseProps) {
-  const [gameState, setGameState] = useState<'waiting' | 'playing' | 'finished'>('waiting');
-  const [health, setHealth] = useState(3);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gameEnded, setGameEnded] = useState(false);
+  const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0);
-  const [enemies, setEnemies] = useState<Enemy[]>([]);
-  const [towers, setTowers] = useState<Tower[]>([]);
-  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [wave, setWave] = useState(1);
-  const [enemiesDefeated, setEnemiesDefeated] = useState(0);
+  const [enemies, setEnemies] = useState<Enemy[]>([]);
+  const [currentEnemy, setCurrentEnemy] = useState<Enemy | null>(null);
+  const [userAnswer, setUserAnswer] = useState("");
+  const [nextEnemyId, setNextEnemyId] = useState(1);
+  
+  const gameLoopRef = useRef<NodeJS.Timeout>();
 
-  // Start game
-  const startGame = () => {
-    setGameState('playing');
-    setHealth(3);
-    setScore(0);
-    setEnemies([]);
-    setTowers([]);
-    setWave(1);
-    setEnemiesDefeated(0);
-    setSelectedAnswer(null);
-    spawnEnemy();
-    setCurrentQuestion(getRandomQuestion());
-  };
+  // Educational questions for tower defense
+  const questions: Question[] = [
+    { id: 1, question: "7 × 8 = ?", answer: "56", subject: "Math" },
+    { id: 2, question: "What is the capital of Italy?", answer: "Rome", subject: "Geography" },
+    { id: 3, question: "H₂O is the formula for?", answer: "Water", subject: "Science" },
+    { id: 4, question: "15 ÷ 3 = ?", answer: "5", subject: "Math" },
+    { id: 5, question: "Who painted the Mona Lisa?", answer: "Leonardo da Vinci", subject: "Art" },
+    { id: 6, question: "What gas do plants release?", answer: "Oxygen", subject: "Science" },
+    { id: 7, question: "Which continent is Egypt in?", answer: "Africa", subject: "Geography" },
+    { id: 8, question: "9² = ?", answer: "81", subject: "Math" },
+    { id: 9, question: "What is the largest planet?", answer: "Jupiter", subject: "Science" },
+    { id: 10, question: "How many sides does a hexagon have?", answer: "6", subject: "Math" },
+  ];
 
-  // Get random question
-  const getRandomQuestion = (): Question => {
-    return PLACEHOLDER_QUESTIONS[Math.floor(Math.random() * PLACEHOLDER_QUESTIONS.length)];
-  };
-
-  // Spawn enemy
-  const spawnEnemy = () => {
-    const newEnemy: Enemy = {
-      id: Date.now(),
-      emoji: ENEMY_EMOJIS[Math.floor(Math.random() * ENEMY_EMOJIS.length)],
-      position: 0,
-      isAlive: true
-    };
-    setEnemies(prev => [...prev, newEnemy]);
-  };
-
-  // Move enemies along path
   useEffect(() => {
-    if (gameState !== 'playing') return;
-
-    const interval = setInterval(() => {
-      setEnemies(prev => prev.map(enemy => {
-        if (!enemy.isAlive) return enemy;
-        
-        const newPosition = enemy.position + 1;
-        
-        // Enemy reached the end
-        if (newPosition >= 10) {
-          setHealth(current => {
-            const newHealth = current - 1;
-            if (newHealth <= 0) {
-              endGame();
-            }
-            return newHealth;
-          });
-          return { ...enemy, isAlive: false };
-        }
-        
-        return { ...enemy, position: newPosition };
-      }));
-    }, 2000); // Move every 2 seconds
-
-    return () => clearInterval(interval);
-  }, [gameState]);
-
-  // Handle answer submission
-  const handleAnswer = (answer: string) => {
-    setSelectedAnswer(answer);
-    
-    if (answer === currentQuestion?.answer) {
-      // Correct answer - place tower
-      const availablePositions = Array.from({length: 10}, (_, i) => i).filter(
-        pos => !towers.some(tower => tower.position === pos)
-      );
+    if (gameStarted && !gameEnded && lives > 0) {
+      gameLoopRef.current = setInterval(() => {
+        updateEnemyPositions();
+        spawnNewEnemy();
+      }, 2000);
       
-      if (availablePositions.length > 0) {
-        const randomPosition = availablePositions[Math.floor(Math.random() * availablePositions.length)];
-        const newTower: Tower = {
-          id: Date.now(),
-          position: randomPosition,
-          emoji: "🏰"
-        };
-        setTowers(prev => [...prev, newTower]);
+      return () => {
+        if (gameLoopRef.current) {
+          clearInterval(gameLoopRef.current);
+        }
+      };
+    }
+  }, [gameStarted, gameEnded, lives, wave]);
+
+  useEffect(() => {
+    if (lives <= 0 && gameStarted) {
+      handleGameEnd();
+    }
+  }, [lives, gameStarted]);
+
+  useEffect(() => {
+    if (enemies.length > 0 && !currentEnemy) {
+      setCurrentEnemy(enemies[0]);
+    }
+  }, [enemies, currentEnemy]);
+
+  const spawnNewEnemy = () => {
+    if (enemies.length < 3) {
+      const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+      const newEnemy: Enemy = {
+        id: nextEnemyId,
+        position: 0,
+        health: wave + 1,
+        maxHealth: wave + 1,
+        question: randomQuestion
+      };
+      
+      setEnemies(prev => [...prev, newEnemy]);
+      setNextEnemyId(prev => prev + 1);
+    }
+  };
+
+  const updateEnemyPositions = () => {
+    setEnemies(prev => {
+      const updated = prev.map(enemy => ({
+        ...enemy,
+        position: enemy.position + 1
+      }));
+      
+      // Check if any enemies reached the end
+      const enemiesAtEnd = updated.filter(enemy => enemy.position >= 10);
+      if (enemiesAtEnd.length > 0) {
+        setLives(prevLives => Math.max(0, prevLives - enemiesAtEnd.length));
+        return updated.filter(enemy => enemy.position < 10);
+      }
+      
+      return updated;
+    });
+  };
+
+  const handleAnswer = () => {
+    if (!currentEnemy || !userAnswer.trim()) return;
+
+    const isCorrect = userAnswer.toLowerCase().trim() === 
+                     currentEnemy.question.answer.toLowerCase().trim();
+
+    if (isCorrect) {
+      // Damage the enemy
+      const updatedHealth = currentEnemy.health - 1;
+      
+      if (updatedHealth <= 0) {
+        // Enemy defeated
+        setScore(prev => prev + (wave * 10));
+        setEnemies(prev => prev.filter(enemy => enemy.id !== currentEnemy.id));
+        setCurrentEnemy(null);
         
-        // Defeat enemies at this position
+        // Check if wave is complete
+        if (enemies.length <= 1) {
+          setWave(prev => prev + 1);
+        }
+      } else {
+        // Update enemy health
         setEnemies(prev => prev.map(enemy => 
-          enemy.position === randomPosition && enemy.isAlive 
-            ? { ...enemy, isAlive: false }
+          enemy.id === currentEnemy.id 
+            ? { ...enemy, health: updatedHealth }
             : enemy
         ));
-        
-        setScore(prev => prev + 10);
-        setEnemiesDefeated(prev => prev + 1);
+        setCurrentEnemy(prev => prev ? { ...prev, health: updatedHealth } : null);
       }
     } else {
-      // Wrong answer - lose health
-      setHealth(prev => {
-        const newHealth = prev - 1;
-        if (newHealth <= 0) {
-          endGame();
-        }
-        return newHealth;
-      });
+      // Wrong answer - enemy advances faster
+      setEnemies(prev => prev.map(enemy => 
+        enemy.id === currentEnemy.id 
+          ? { ...enemy, position: enemy.position + 1 }
+          : enemy
+      ));
+    }
+
+    setUserAnswer("");
+  };
+
+  const handleGameEnd = () => {
+    setGameEnded(true);
+    if (gameLoopRef.current) {
+      clearInterval(gameLoopRef.current);
     }
     
-    // Reset for next question
-    setTimeout(() => {
-      setSelectedAnswer(null);
-      setCurrentQuestion(getRandomQuestion());
-      
-      // Spawn new enemy occasionally
-      if (Math.random() < 0.7) {
-        spawnEnemy();
-      }
-    }, 1500);
+    const finalScore = score;
+    const xpEarned = Math.round(finalScore * 1.3);
+    onGameEnd(finalScore, xpEarned);
   };
 
-  // End game
-  const endGame = () => {
-    setGameState('finished');
-    const xpEarned = Math.floor(score * 1.3);
-    onGameEnd(score, xpEarned);
+  const startGame = () => {
+    setGameStarted(true);
+    setLives(3);
+    setScore(0);
+    setWave(1);
+    setEnemies([]);
+    setCurrentEnemy(null);
+    setUserAnswer("");
+    setNextEnemyId(1);
+    setGameEnded(false);
   };
 
-  // Waiting screen
-  if (gameState === 'waiting') {
+  if (!gameStarted) {
     return (
-      <div className="mobile-container">
-        <div className="page-content">
-          <div className="content-safe-wide section-spacing text-center">
-            {/* Header */}
-            <div className="mb-8">
-              <div className="w-20 h-20 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Shield className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-3xl font-bold text-primary-contrast mb-2">Tower Defense</h1>
-              <p className="text-secondary-contrast">Defend your base by answering questions!</p>
-            </div>
+      <div className="mobile-container bg-gradient-to-br from-red-500 to-orange-600">
+        <div className="flex flex-col items-center justify-center h-full text-white p-6">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="absolute top-4 left-4 text-white hover:bg-white hover:bg-opacity-20"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
 
-            {/* Rules */}
-            <div className="mobile-card mb-8">
-              <h3 className="font-semibold text-primary-contrast mb-4">How to Play:</h3>
-              <div className="text-left space-y-2 text-secondary-contrast">
-                <div>• Answer correctly to place towers 🏰</div>
-                <div>• Towers defeat enemies at their position</div>
-                <div>• Wrong answers cost you health ❤️</div>
-                <div>• Don't let enemies reach the end!</div>
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Shield className="w-10 h-10" />
+            </div>
+            <h1 className="text-3xl font-bold mb-2">Tower Defense</h1>
+            <p className="text-lg opacity-90">Defend your base by answering questions correctly!</p>
+          </div>
+
+          <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm">
+            <h3 className="font-semibold mb-4 text-center">How to Play</h3>
+            <ul className="space-y-2 text-sm">
+              <li>• Answer questions to damage enemies</li>
+              <li>• Correct answers deal 1 damage</li>
+              <li>• Wrong answers make enemies advance</li>
+              <li>• Don't let enemies reach your base!</li>
+              <li>• Survive as many waves as possible</li>
+            </ul>
+          </div>
+
+          <Button
+            onClick={startGame}
+            size="lg"
+            className="bg-white text-red-600 hover:bg-gray-100 font-bold px-8 py-3"
+            data-testid="button-start-game"
+          >
+            Start Defense
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameEnded) {
+    const finalScore = score;
+    const xpEarned = Math.round(finalScore * 1.3);
+    
+    return (
+      <div className="mobile-container bg-gradient-to-br from-gray-600 to-gray-800">
+        <div className="flex flex-col items-center justify-center h-full text-white p-6">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trophy className="w-10 h-10" />
+            </div>
+            <h1 className="text-3xl font-bold mb-2">Defense Complete!</h1>
+            <p className="text-lg opacity-90">You defended for {wave} waves!</p>
+          </div>
+
+          <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm text-center">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-2xl font-bold text-yellow-300">{finalScore}</div>
+                <div className="text-sm opacity-80">Points</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-green-300">{xpEarned}</div>
+                <div className="text-sm opacity-80">XP</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{wave}</div>
+                <div className="text-sm opacity-80">Waves</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{Math.floor(score / (wave * 10))}</div>
+                <div className="text-sm opacity-80">Enemies</div>
               </div>
             </div>
+          </div>
 
-            {/* Start button */}
+          <div className="space-y-3 w-full max-w-sm">
             <Button
               onClick={startGame}
-              className="mobile-button-large w-full bg-orange-500 hover:bg-orange-600 text-white"
-              data-testid="button-start-tower-defense"
+              className="w-full bg-white text-red-600 hover:bg-gray-100 font-bold"
+              data-testid="button-play-again"
             >
-              Start Defense
+              Play Again
             </Button>
-
             <Button
               onClick={onBack}
-              variant="ghost"
-              className="mt-4 text-secondary-contrast"
+              variant="outline"
+              className="w-full border-white text-white hover:bg-white hover:text-red-600"
               data-testid="button-back-to-games"
             >
               Back to Games
@@ -217,192 +278,134 @@ export function TowerDefense({ onGameEnd, onBack }: TowerDefenseProps) {
     );
   }
 
-  // Game over screen
-  if (gameState === 'finished') {
-    const xpEarned = Math.floor(score * 1.3);
-    return (
-      <div className="mobile-container">
-        <div className="page-content">
-          <div className="content-safe-wide section-spacing text-center">
-            {/* Header */}
-            <div className="mb-8">
-              <div className="w-20 h-20 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Trophy className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-3xl font-bold text-primary-contrast mb-2">
-                {health <= 0 ? "Base Destroyed!" : "Victory!"}
-              </h1>
-              <p className="text-secondary-contrast">
-                {health <= 0 ? "Better luck next time!" : "You defended successfully!"}
-              </p>
+  return (
+    <div className="mobile-container bg-gradient-to-br from-red-500 to-orange-600">
+      <div className="flex flex-col h-full text-white p-4">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="text-white hover:bg-white hover:bg-opacity-20"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          
+          <div className="flex items-center space-x-4 text-sm">
+            <div className="flex items-center space-x-1">
+              <Heart className="w-4 h-4 text-red-300" />
+              <span className="font-bold" data-testid="text-lives">{lives}</span>
             </div>
-
-            {/* Results */}
-            <div className="mobile-card mb-8">
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-orange-500 mb-2" data-testid="text-final-score">
-                    {score}
-                  </div>
-                  <div className="text-secondary-contrast">Final Score</div>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4 text-center">
-                  <div>
-                    <div className="text-2xl font-bold text-red-500" data-testid="text-enemies-defeated">
-                      {enemiesDefeated}
-                    </div>
-                    <div className="text-xs text-secondary-contrast">Enemies Defeated</div>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-green-500" data-testid="text-xp-earned">
-                      +{xpEarned}
-                    </div>
-                    <div className="text-xs text-secondary-contrast">XP Earned</div>
-                  </div>
-                </div>
-              </div>
+            <div className="text-center">
+              <div className="font-bold" data-testid="text-score">{score}</div>
+              <div className="opacity-80">Score</div>
             </div>
-
-            {/* Action buttons */}
-            <div className="space-y-3">
-              <Button
-                onClick={startGame}
-                className="mobile-button w-full bg-orange-500 hover:bg-orange-600 text-white"
-                data-testid="button-play-again"
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Defend Again
-              </Button>
-              
-              <Button
-                onClick={onBack}
-                variant="outline"
-                className="mobile-button w-full"
-                data-testid="button-back-to-games"
-              >
-                Back to Games
-              </Button>
+            <div className="text-center">
+              <div className="font-bold" data-testid="text-wave">{wave}</div>
+              <div className="opacity-80">Wave</div>
             </div>
           </div>
         </div>
-      </div>
-    );
-  }
 
-  // Playing screen
-  return (
-    <div className="mobile-container">
-      <div className="page-content">
-        <div className="content-safe-wide">
-          {/* Game header */}
-          <div className="mobile-card mb-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Heart className="w-5 h-5 text-red-500" />
-                <span className="text-lg font-bold text-red-500" data-testid="text-health">
-                  {health}
-                </span>
-              </div>
-              
-              <div className="text-center">
-                <div className="text-lg font-bold text-orange-500" data-testid="text-current-score">
-                  {score}
-                </div>
-                <div className="text-xs text-secondary-contrast">Score</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="text-lg font-bold text-blue-500" data-testid="text-wave">
-                  {wave}
-                </div>
-                <div className="text-xs text-secondary-contrast">Wave</div>
-              </div>
+        {/* Defense Path */}
+        <div className="mb-6">
+          <div className="bg-white bg-opacity-10 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm">Enemy Path</span>
+              <Shield className="w-5 h-5" />
+            </div>
+            <div className="flex space-x-1">
+              {Array.from({ length: 10 }, (_, i) => {
+                const enemyAtPosition = enemies.find(enemy => Math.floor(enemy.position) === i);
+                return (
+                  <div
+                    key={i}
+                    className={`w-6 h-6 rounded border-2 ${
+                      enemyAtPosition 
+                        ? 'bg-red-400 border-red-500' 
+                        : 'bg-white bg-opacity-20 border-white border-opacity-30'
+                    } flex items-center justify-center text-xs font-bold`}
+                  >
+                    {enemyAtPosition && '🔴'}
+                  </div>
+                );
+              })}
             </div>
           </div>
+        </div>
 
-          {/* Game path */}
-          <div className="mobile-card mb-6">
-            <h3 className="font-semibold text-primary-contrast mb-4 text-center">Defense Path</h3>
-            <div className="grid grid-cols-5 gap-2 mb-4">
-              {Array.from({ length: 10 }, (_, index) => (
-                <div
-                  key={index}
-                  className="aspect-square border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-2xl relative"
-                  data-testid={`path-position-${index}`}
-                >
-                  {/* Path number */}
-                  <span className="absolute top-1 left-1 text-xs text-gray-400">{index}</span>
-                  
-                  {/* Tower */}
-                  {towers.find(tower => tower.position === index) && (
-                    <span className="z-10">🏰</span>
-                  )}
-                  
-                  {/* Enemy */}
-                  {enemies.find(enemy => enemy.position === index && enemy.isAlive) && (
-                    <span className="z-20">
-                      {enemies.find(enemy => enemy.position === index && enemy.isAlive)?.emoji}
-                    </span>
-                  )}
-                  
-                  {/* Path indicator */}
-                  {!towers.find(tower => tower.position === index) && 
-                   !enemies.find(enemy => enemy.position === index && enemy.isAlive) && (
-                    <span className="text-gray-300">⚬</span>
-                  )}
+        {/* Current Question */}
+        {currentEnemy && (
+          <div className="flex-1 flex flex-col justify-center">
+            <Card className="bg-white bg-opacity-10 border-none mb-6">
+              <CardContent className="p-6 text-center">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="flex space-x-2">
+                    {Array.from({ length: currentEnemy.maxHealth }, (_, i) => (
+                      <div
+                        key={i}
+                        className={`w-3 h-3 rounded-full ${
+                          i < currentEnemy.health ? 'bg-red-400' : 'bg-white bg-opacity-30'
+                        }`}
+                      />
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </div>
-            <div className="text-center text-xs text-secondary-contrast">
-              Start → → → → → End (Base)
-            </div>
+                <div className="text-xs opacity-80 mb-2">{currentEnemy.question.subject}</div>
+                <h2 className="text-xl font-bold text-white mb-4" data-testid="text-question">
+                  {currentEnemy.question.question}
+                </h2>
+                <input
+                  type="text"
+                  value={userAnswer}
+                  onChange={(e) => setUserAnswer(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleAnswer()}
+                  placeholder="Type your answer..."
+                  className="w-full p-3 rounded-lg bg-white text-black font-medium text-center"
+                  data-testid="input-answer"
+                  autoFocus
+                />
+              </CardContent>
+            </Card>
+
+            <Button
+              onClick={handleAnswer}
+              disabled={!userAnswer.trim()}
+              className="bg-white text-red-600 hover:bg-gray-100 font-bold py-3"
+              data-testid="button-submit-answer"
+            >
+              <Zap className="w-5 h-5 mr-2" />
+              Fire!
+            </Button>
           </div>
+        )}
 
-          {/* Question */}
-          {currentQuestion && (
-            <div className="mobile-card mb-6">
-              <h3 className="text-lg font-semibold text-primary-contrast mb-4 text-center" data-testid="text-question">
-                {currentQuestion.question}
-              </h3>
-              
-              {/* Answer options */}
-              <div className="space-y-3">
-                {currentQuestion.options.map((option, index) => {
-                  let buttonClass = "mobile-button w-full text-left justify-start";
-                  
-                  if (selectedAnswer) {
-                    if (option === currentQuestion.answer) {
-                      buttonClass += " bg-green-500 text-white hover:bg-green-600";
-                    } else if (option === selectedAnswer && option !== currentQuestion.answer) {
-                      buttonClass += " bg-red-500 text-white hover:bg-red-600";
-                    } else {
-                      buttonClass += " opacity-50";
-                    }
-                  } else {
-                    buttonClass += " bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border";
-                  }
-                  
-                  return (
-                    <Button
-                      key={index}
-                      onClick={() => handleAnswer(option)}
-                      className={buttonClass}
-                      disabled={!!selectedAnswer}
-                      data-testid={`button-option-${index}`}
-                    >
-                      {option}
-                    </Button>
-                  );
-                })}
+        {/* Enemies Status */}
+        <div className="mt-4">
+          <div className="text-xs opacity-80 mb-2">Incoming Enemies: {enemies.length}</div>
+          <div className="flex space-x-2">
+            {enemies.map((enemy) => (
+              <div
+                key={enemy.id}
+                className={`text-xs p-2 rounded bg-white bg-opacity-10 ${
+                  enemy.id === currentEnemy?.id ? 'ring-2 ring-white' : ''
+                }`}
+              >
+                <div className="font-bold">{enemy.question.subject}</div>
+                <div className="flex space-x-1 mt-1">
+                  {Array.from({ length: enemy.maxHealth }, (_, i) => (
+                    <div
+                      key={i}
+                      className={`w-2 h-2 rounded-full ${
+                        i < enemy.health ? 'bg-red-400' : 'bg-white bg-opacity-30'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-
-          {/* TODO: Add enemy movement animations */}
-          {/* TODO: Add tower attack animations */}
-          {/* TODO: Add different enemy types with different speeds */}
-          {/* TODO: Add power-up questions for stronger towers */}
+            ))}
+          </div>
         </div>
       </div>
     </div>

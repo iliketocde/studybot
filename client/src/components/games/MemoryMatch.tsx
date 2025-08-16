@@ -1,19 +1,14 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { RotateCcw, Trophy, Clock, Target } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Brain, Star, Trophy } from "lucide-react";
 
-interface MemoryPair {
-  term: string;
-  definition: string;
-}
-
-interface Card {
+interface MemoryCard {
   id: number;
   content: string;
-  type: 'term' | 'definition';
-  pairId: number;
   isFlipped: boolean;
   isMatched: boolean;
+  emoji: string;
 }
 
 interface MemoryMatchProps {
@@ -21,186 +16,233 @@ interface MemoryMatchProps {
   onBack: () => void;
 }
 
-// Placeholder pairs - TODO: AI-generated content here
-const PLACEHOLDER_PAIRS: MemoryPair[] = [
-  { term: "Photosynthesis", definition: "Plants make food from sunlight" },
-  { term: "Gravity", definition: "Force that pulls objects toward Earth" },
-  { term: "Democracy", definition: "Government by the people" },
-  { term: "Ecosystem", definition: "Community of living and non-living things" },
-  { term: "Fraction", definition: "Part of a whole number" },
-  { term: "Volcano", definition: "Mountain that erupts lava" },
-  { term: "Vertebrate", definition: "Animal with a backbone" },
-  { term: "Precipitation", definition: "Rain, snow, sleet, or hail" }
-];
-
 export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
-  const [gameState, setGameState] = useState<'waiting' | 'playing' | 'finished'>('waiting');
-  const [cards, setCards] = useState<Card[]>([]);
+  const [cards, setCards] = useState<MemoryCard[]>([]);
   const [flippedCards, setFlippedCards] = useState<number[]>([]);
-  const [matchedPairs, setMatchedPairs] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
-  const [startTime, setStartTime] = useState<number>(0);
-  const [gameTime, setGameTime] = useState(0);
+  const [matches, setMatches] = useState(0);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gameEnded, setGameEnded] = useState(false);
+  const [timeElapsed, setTimeElapsed] = useState(0);
 
-  // Create shuffled cards from pairs
-  const createCards = (): Card[] => {
-    const selectedPairs = PLACEHOLDER_PAIRS.slice(0, 8); // Use 8 pairs for 4x4 grid
-    const allCards: Card[] = [];
-    
-    selectedPairs.forEach((pair, index) => {
-      allCards.push({
-        id: index * 2,
-        content: pair.term,
-        type: 'term',
-        pairId: index,
-        isFlipped: false,
-        isMatched: false
-      });
-      allCards.push({
-        id: index * 2 + 1,
-        content: pair.definition,
-        type: 'definition',
-        pairId: index,
-        isFlipped: false,
-        isMatched: false
-      });
-    });
-    
-    // Shuffle cards
-    return allCards.sort(() => Math.random() - 0.5);
-  };
+  // Educational pairs for memory matching
+  const cardPairs = [
+    { content: "2 + 2", match: "4", emoji: "🔢" },
+    { content: "10 ÷ 2", match: "5", emoji: "➗" },
+    { content: "H₂O", match: "Water", emoji: "💧" },
+    { content: "O₂", match: "Oxygen", emoji: "🫁" },
+    { content: "Paris", match: "France", emoji: "🇫🇷" },
+    { content: "Tokyo", match: "Japan", emoji: "🇯🇵" },
+    { content: "Cat", match: "Feline", emoji: "🐱" },
+    { content: "Dog", match: "Canine", emoji: "🐕" },
+  ];
 
-  // Start game
-  const startGame = () => {
-    const newCards = createCards();
-    setCards(newCards);
-    setGameState('playing');
-    setFlippedCards([]);
-    setMatchedPairs([]);
-    setMoves(0);
-    setStartTime(Date.now());
-    setGameTime(0);
-  };
-
-  // Timer effect
   useEffect(() => {
-    if (gameState === 'playing') {
+    if (gameStarted && !gameEnded) {
       const timer = setInterval(() => {
-        setGameTime(Math.floor((Date.now() - startTime) / 1000));
+        setTimeElapsed(prev => prev + 1);
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [gameState, startTime]);
+  }, [gameStarted, gameEnded]);
 
-  // Handle card flip
-  const handleCardFlip = (cardId: number) => {
-    if (flippedCards.length >= 2) return;
-    if (flippedCards.includes(cardId)) return;
-    if (cards.find(c => c.id === cardId)?.isMatched) return;
+  useEffect(() => {
+    if (matches === cardPairs.length && gameStarted) {
+      handleGameEnd();
+    }
+  }, [matches, gameStarted]);
 
-    const newFlippedCards = [...flippedCards, cardId];
-    setFlippedCards(newFlippedCards);
-
-    // Update card state
-    setCards(prev => prev.map(card => 
-      card.id === cardId ? { ...card, isFlipped: true } : card
-    ));
-
-    // Check for match when 2 cards are flipped
-    if (newFlippedCards.length === 2) {
-      setMoves(prev => prev + 1);
+  useEffect(() => {
+    if (flippedCards.length === 2) {
+      const [first, second] = flippedCards;
+      const firstCard = cards.find(card => card.id === first);
+      const secondCard = cards.find(card => card.id === second);
       
-      const card1 = cards.find(c => c.id === newFlippedCards[0]);
-      const card2 = cards.find(c => c.id === newFlippedCards[1]);
-      
-      if (card1 && card2 && card1.pairId === card2.pairId) {
-        // Match found
-        const newMatchedPairs = [...matchedPairs, card1.pairId];
-        setMatchedPairs(newMatchedPairs);
-        
+      if (firstCard && secondCard) {
+        // Check if cards match
+        const isMatch = 
+          (firstCard.content === secondCard.content) ||
+          cardPairs.some(pair => 
+            (pair.content === firstCard.content && pair.match === secondCard.content) ||
+            (pair.match === firstCard.content && pair.content === secondCard.content)
+          );
+
         setTimeout(() => {
-          setCards(prev => prev.map(card => 
-            card.pairId === card1.pairId ? { ...card, isMatched: true } : card
-          ));
-          setFlippedCards([]);
-          
-          // Check if game is complete
-          if (newMatchedPairs.length === 8) { // 8 pairs total
-            endGame();
+          if (isMatch) {
+            setCards(prev => prev.map(card => 
+              card.id === first || card.id === second 
+                ? { ...card, isMatched: true, isFlipped: true }
+                : card
+            ));
+            setMatches(prev => prev + 1);
+          } else {
+            setCards(prev => prev.map(card => 
+              card.id === first || card.id === second 
+                ? { ...card, isFlipped: false }
+                : card
+            ));
           }
-        }, 1000);
-      } else {
-        // No match - flip cards back
-        setTimeout(() => {
-          setCards(prev => prev.map(card => 
-            newFlippedCards.includes(card.id) ? { ...card, isFlipped: false } : card
-          ));
           setFlippedCards([]);
-        }, 1500);
+          setMoves(prev => prev + 1);
+        }, 1000);
       }
     }
+  }, [flippedCards, cards]);
+
+  const initializeGame = () => {
+    const gameCards: MemoryCard[] = [];
+    let cardId = 0;
+
+    // Create pairs of cards
+    cardPairs.forEach(pair => {
+      gameCards.push({
+        id: cardId++,
+        content: pair.content,
+        isFlipped: false,
+        isMatched: false,
+        emoji: pair.emoji
+      });
+      gameCards.push({
+        id: cardId++,
+        content: pair.match,
+        isFlipped: false,
+        isMatched: false,
+        emoji: pair.emoji
+      });
+    });
+
+    // Shuffle cards
+    const shuffledCards = [...gameCards].sort(() => Math.random() - 0.5);
+    setCards(shuffledCards);
+    setFlippedCards([]);
+    setMoves(0);
+    setMatches(0);
+    setTimeElapsed(0);
+    setGameStarted(true);
+    setGameEnded(false);
   };
 
-  // End game
-  const endGame = () => {
-    setGameState('finished');
-    const finalTime = Math.floor((Date.now() - startTime) / 1000);
+  const handleCardClick = (cardId: number) => {
+    if (flippedCards.length === 2 || gameEnded) return;
     
-    // Calculate score based on time and moves
-    const timeBonus = Math.max(0, 300 - finalTime); // Bonus for finishing under 5 minutes
-    const moveBonus = Math.max(0, 50 - moves); // Bonus for fewer moves
-    const score = timeBonus + moveBonus + 100; // Base score + bonuses
-    const xpEarned = Math.floor(score * 1.2);
+    const card = cards.find(c => c.id === cardId);
+    if (!card || card.isFlipped || card.isMatched) return;
+
+    setCards(prev => prev.map(c => 
+      c.id === cardId ? { ...c, isFlipped: true } : c
+    ));
+    setFlippedCards(prev => [...prev, cardId]);
+  };
+
+  const handleGameEnd = () => {
+    setGameEnded(true);
     
-    onGameEnd(score, xpEarned);
+    // Calculate score based on moves and time
+    const baseScore = 1000;
+    const movesPenalty = moves * 5;
+    const timePenalty = timeElapsed * 2;
+    const finalScore = Math.max(100, baseScore - movesPenalty - timePenalty);
+    const xpEarned = Math.round(finalScore * 1.2);
+    
+    onGameEnd(finalScore, xpEarned);
   };
 
-  // Format time display
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  // Waiting screen
-  if (gameState === 'waiting') {
+  if (!gameStarted) {
     return (
-      <div className="mobile-container">
-        <div className="page-content">
-          <div className="content-safe-wide section-spacing text-center">
-            {/* Header */}
-            <div className="mb-8">
-              <div className="w-20 h-20 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Target className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-3xl font-bold text-primary-contrast mb-2">Memory Match</h1>
-              <p className="text-secondary-contrast">Match terms with their definitions!</p>
-            </div>
+      <div className="mobile-container bg-gradient-to-br from-purple-500 to-pink-600">
+        <div className="flex flex-col items-center justify-center h-full text-white p-6">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="absolute top-4 left-4 text-white hover:bg-white hover:bg-opacity-20"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
 
-            {/* Rules */}
-            <div className="mobile-card mb-8">
-              <h3 className="font-semibold text-primary-contrast mb-4">How to Play:</h3>
-              <div className="text-left space-y-2 text-secondary-contrast">
-                <div>• Flip two cards at a time</div>
-                <div>• Match terms with correct definitions</div>
-                <div>• Complete all pairs to win</div>
-                <div>• Fewer moves = higher score</div>
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Brain className="w-10 h-10" />
+            </div>
+            <h1 className="text-3xl font-bold mb-2">Memory Match</h1>
+            <p className="text-lg opacity-90">Match pairs of educational content!</p>
+          </div>
+
+          <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm">
+            <h3 className="font-semibold mb-4 text-center">How to Play</h3>
+            <ul className="space-y-2 text-sm">
+              <li>• Flip cards to find matching pairs</li>
+              <li>• Match math problems with answers</li>
+              <li>• Match countries with capitals</li>
+              <li>• Match science terms with definitions</li>
+              <li>• Complete all pairs to win!</li>
+            </ul>
+          </div>
+
+          <Button
+            onClick={initializeGame}
+            size="lg"
+            className="bg-white text-purple-600 hover:bg-gray-100 font-bold px-8 py-3"
+            data-testid="button-start-game"
+          >
+            Start Game
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameEnded) {
+    const baseScore = 1000;
+    const movesPenalty = moves * 5;
+    const timePenalty = timeElapsed * 2;
+    const finalScore = Math.max(100, baseScore - movesPenalty - timePenalty);
+    const xpEarned = Math.round(finalScore * 1.2);
+    
+    return (
+      <div className="mobile-container bg-gradient-to-br from-green-500 to-blue-600">
+        <div className="flex flex-col items-center justify-center h-full text-white p-6">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trophy className="w-10 h-10" />
+            </div>
+            <h1 className="text-3xl font-bold mb-2">Excellent Memory!</h1>
+            <p className="text-lg opacity-90">You matched all the pairs!</p>
+          </div>
+
+          <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm text-center">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-2xl font-bold text-yellow-300">{finalScore}</div>
+                <div className="text-sm opacity-80">Points</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-green-300">{xpEarned}</div>
+                <div className="text-sm opacity-80">XP</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{moves}</div>
+                <div className="text-sm opacity-80">Moves</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{Math.floor(timeElapsed / 60)}:{(timeElapsed % 60).toString().padStart(2, '0')}</div>
+                <div className="text-sm opacity-80">Time</div>
               </div>
             </div>
+          </div>
 
-            {/* Start button */}
+          <div className="space-y-3 w-full max-w-sm">
             <Button
-              onClick={startGame}
-              className="mobile-button-large w-full bg-purple-500 hover:bg-purple-600 text-white"
-              data-testid="button-start-memory-match"
+              onClick={initializeGame}
+              className="w-full bg-white text-purple-600 hover:bg-gray-100 font-bold"
+              data-testid="button-play-again"
             >
-              Start Game
+              Play Again
             </Button>
-
             <Button
               onClick={onBack}
-              variant="ghost"
-              className="mt-4 text-secondary-contrast"
+              variant="outline"
+              className="w-full border-white text-white hover:bg-white hover:text-purple-600"
               data-testid="button-back-to-games"
             >
               Back to Games
@@ -211,158 +253,73 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
     );
   }
 
-  // Game over screen
-  if (gameState === 'finished') {
-    const finalTime = Math.floor((Date.now() - startTime) / 1000);
-    const timeBonus = Math.max(0, 300 - finalTime);
-    const moveBonus = Math.max(0, 50 - moves);
-    const score = timeBonus + moveBonus + 100;
-    const xpEarned = Math.floor(score * 1.2);
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
-    return (
-      <div className="mobile-container">
-        <div className="page-content">
-          <div className="content-safe-wide section-spacing text-center">
-            {/* Header */}
-            <div className="mb-8">
-              <div className="w-20 h-20 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Trophy className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-3xl font-bold text-primary-contrast mb-2">Well Done!</h1>
-              <p className="text-secondary-contrast">You matched all the pairs!</p>
+  return (
+    <div className="mobile-container bg-gradient-to-br from-purple-500 to-pink-600">
+      <div className="flex flex-col h-full text-white p-4">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="text-white hover:bg-white hover:bg-opacity-20"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          
+          <div className="flex items-center space-x-4 text-sm">
+            <div className="text-center">
+              <div className="font-bold" data-testid="text-moves">{moves}</div>
+              <div className="opacity-80">Moves</div>
             </div>
-
-            {/* Results */}
-            <div className="mobile-card mb-8">
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-purple-500 mb-2" data-testid="text-final-score">
-                    {score}
-                  </div>
-                  <div className="text-secondary-contrast">Final Score</div>
-                </div>
-                
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  <div>
-                    <div className="text-xl font-bold text-blue-500" data-testid="text-time-taken">
-                      {formatTime(finalTime)}
-                    </div>
-                    <div className="text-xs text-secondary-contrast">Time</div>
-                  </div>
-                  <div>
-                    <div className="text-xl font-bold text-green-500" data-testid="text-moves-taken">
-                      {moves}
-                    </div>
-                    <div className="text-xs text-secondary-contrast">Moves</div>
-                  </div>
-                  <div>
-                    <div className="text-xl font-bold text-yellow-500" data-testid="text-xp-earned">
-                      +{xpEarned}
-                    </div>
-                    <div className="text-xs text-secondary-contrast">XP</div>
-                  </div>
-                </div>
-              </div>
+            <div className="text-center">
+              <div className="font-bold" data-testid="text-time">{formatTime(timeElapsed)}</div>
+              <div className="opacity-80">Time</div>
             </div>
-
-            {/* Action buttons */}
-            <div className="space-y-3">
-              <Button
-                onClick={startGame}
-                className="mobile-button w-full bg-purple-500 hover:bg-purple-600 text-white"
-                data-testid="button-play-again"
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Play Again
-              </Button>
-              
-              <Button
-                onClick={onBack}
-                variant="outline"
-                className="mobile-button w-full"
-                data-testid="button-back-to-games"
-              >
-                Back to Games
-              </Button>
+            <div className="text-center">
+              <div className="font-bold" data-testid="text-matches">{matches}/{cardPairs.length}</div>
+              <div className="opacity-80">Pairs</div>
             </div>
           </div>
         </div>
-      </div>
-    );
-  }
 
-  // Playing screen
-  return (
-    <div className="mobile-container">
-      <div className="page-content">
-        <div className="content-safe-wide">
-          {/* Game header */}
-          <div className="mobile-card mb-6">
-            <div className="flex items-center justify-between">
-              <div className="text-center">
-                <div className="text-lg font-bold text-blue-500" data-testid="text-game-time">
-                  {formatTime(gameTime)}
-                </div>
-                <div className="text-xs text-secondary-contrast">Time</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="text-lg font-bold text-green-500" data-testid="text-moves-count">
-                  {moves}
-                </div>
-                <div className="text-xs text-secondary-contrast">Moves</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="text-lg font-bold text-purple-500" data-testid="text-pairs-matched">
-                  {matchedPairs.length}/8
-                </div>
-                <div className="text-xs text-secondary-contrast">Pairs</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Game grid - 4x4 cards */}
-          <div className="grid grid-cols-4 gap-2 mb-6">
+        {/* Game Board */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="grid grid-cols-4 gap-3 max-w-sm w-full">
             {cards.map((card) => (
-              <div
+              <Card
                 key={card.id}
-                onClick={() => handleCardFlip(card.id)}
-                className={`
-                  aspect-square rounded-lg border-2 cursor-pointer transition-all duration-300 flex items-center justify-center p-2
-                  ${card.isFlipped || card.isMatched 
-                    ? card.type === 'term' 
-                      ? 'bg-blue-100 border-blue-300 dark:bg-blue-900 dark:border-blue-700' 
-                      : 'bg-green-100 border-green-300 dark:bg-green-900 dark:border-green-700'
-                    : 'bg-gray-100 border-gray-300 dark:bg-gray-800 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-700'
-                  }
-                  ${card.isMatched ? 'opacity-75' : ''}
-                `}
+                className={`aspect-square cursor-pointer transition-all duration-300 transform ${
+                  card.isFlipped || card.isMatched
+                    ? 'bg-white text-purple-600 scale-105'
+                    : 'bg-white bg-opacity-20 hover:bg-opacity-30 text-white'
+                } ${card.isMatched ? 'ring-2 ring-yellow-400' : ''}`}
+                onClick={() => handleCardClick(card.id)}
                 data-testid={`card-${card.id}`}
               >
-                <div className="text-center">
+                <CardContent className="flex flex-col items-center justify-center h-full p-2">
                   {card.isFlipped || card.isMatched ? (
                     <>
-                      <div className={`text-xs font-semibold mb-1 ${
-                        card.type === 'term' ? 'text-blue-600 dark:text-blue-400' : 'text-green-600 dark:text-green-400'
-                      }`}>
-                        {card.type === 'term' ? 'TERM' : 'DEF'}
-                      </div>
-                      <div className="text-xs leading-tight text-primary-contrast">
+                      <div className="text-lg mb-1">{card.emoji}</div>
+                      <div className="text-xs font-medium text-center leading-tight">
                         {card.content}
                       </div>
                     </>
                   ) : (
-                    <div className="text-2xl">❓</div>
+                    <div className="text-2xl">
+                      <Star className="w-6 h-6" />
+                    </div>
                   )}
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
-
-          {/* TODO: Add card flip animations using React Native Animated */}
-          {/* TODO: Add visual feedback for matches/mismatches */}
-          {/* TODO: Add difficulty levels (3x3, 5x5 grids) */}
         </div>
       </div>
     </div>

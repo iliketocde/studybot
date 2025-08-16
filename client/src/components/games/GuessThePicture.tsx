@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { RotateCcw, Trophy, Eye, Camera } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Camera, Eye, Trophy, Lightbulb } from "lucide-react";
 
-interface PictureData {
+interface Picture {
   id: number;
-  answer: string;
-  imageUrl: string;
+  emoji: string;
+  name: string;
   hints: string[];
+  category: string;
+  difficulty: 'easy' | 'medium' | 'hard';
 }
 
 interface GuessThePictureProps {
@@ -15,201 +17,263 @@ interface GuessThePictureProps {
   onBack: () => void;
 }
 
-// Placeholder images - TODO: Replace with actual images or AI-generated content
-const PLACEHOLDER_PICTURES: PictureData[] = [
-  { 
-    id: 1, 
-    answer: "elephant", 
-    imageUrl: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23e5e7eb'/><text x='50%' y='50%' text-anchor='middle' dy='0.3em' font-family='Arial' font-size='16' fill='%236b7280'>🐘 Elephant</text></svg>",
-    hints: ["Large mammal", "Has a trunk", "Lives in Africa and Asia"]
-  },
-  { 
-    id: 2, 
-    answer: "pyramid", 
-    imageUrl: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23e5e7eb'/><text x='50%' y='50%' text-anchor='middle' dy='0.3em' font-family='Arial' font-size='16' fill='%236b7280'>🔺 Pyramid</text></svg>",
-    hints: ["Ancient structure", "Found in Egypt", "Triangular shape"]
-  },
-  { 
-    id: 3, 
-    answer: "butterfly", 
-    imageUrl: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23e5e7eb'/><text x='50%' y='50%' text-anchor='middle' dy='0.3em' font-family='Arial' font-size='16' fill='%236b7280'>🦋 Butterfly</text></svg>",
-    hints: ["Flying insect", "Colorful wings", "Starts as a caterpillar"]
-  },
-  { 
-    id: 4, 
-    answer: "volcano", 
-    imageUrl: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23e5e7eb'/><text x='50%' y='50%' text-anchor='middle' dy='0.3em' font-family='Arial' font-size='16' fill='%236b7280'>🌋 Volcano</text></svg>",
-    hints: ["Mountain that erupts", "Shoots out lava", "Found at plate boundaries"]
-  }
-];
-
 export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
-  const [gameState, setGameState] = useState<'waiting' | 'playing' | 'finished'>('waiting');
-  const [currentPictureIndex, setCurrentPictureIndex] = useState(0);
-  const [blurLevel, setBlurLevel] = useState(20);
-  const [guess, setGuess] = useState("");
+  const [currentPicture, setCurrentPicture] = useState(0);
   const [score, setScore] = useState(0);
-  const [gameTime, setGameTime] = useState(0);
-  const [startTime, setStartTime] = useState(0);
-  const [pictureStartTime, setPictureStartTime] = useState(0);
-  const [guessedCorrectly, setGuessedCorrectly] = useState(false);
-  const [shuffledPictures, setShuffledPictures] = useState<PictureData[]>([]);
+  const [lives, setLives] = useState(3);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gameEnded, setGameEnded] = useState(false);
+  const [userGuess, setUserGuess] = useState("");
+  const [showHint, setShowHint] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
+  const [questionsAnswered, setQuestionsAnswered] = useState(0);
 
-  // Shuffle pictures when game starts
-  const shufflePictures = () => {
-    const shuffled = [...PLACEHOLDER_PICTURES].sort(() => Math.random() - 0.5);
-    setShuffledPictures(shuffled);
-  };
-
-  // Start game
-  const startGame = () => {
-    shufflePictures();
-    setGameState('playing');
-    setCurrentPictureIndex(0);
-    setBlurLevel(20);
-    setGuess("");
-    setScore(0);
-    setStartTime(Date.now());
-    setPictureStartTime(Date.now());
-    setGuessedCorrectly(false);
-    setHintsUsed(0);
-    setGameTime(0);
-  };
-
-  // Timer effects
-  useEffect(() => {
-    if (gameState === 'playing') {
-      const gameTimer = setInterval(() => {
-        setGameTime(Math.floor((Date.now() - startTime) / 1000));
-      }, 1000);
-      return () => clearInterval(gameTimer);
+  // Educational pictures to guess
+  const pictures: Picture[] = [
+    {
+      id: 1,
+      emoji: "🌞",
+      name: "Sun",
+      hints: ["It gives us light", "It's a star", "Solar panels use its energy"],
+      category: "Science",
+      difficulty: "easy"
+    },
+    {
+      id: 2,
+      emoji: "🌍",
+      name: "Earth",
+      hints: ["Our home planet", "Third from the Sun", "Has one moon"],
+      category: "Science", 
+      difficulty: "easy"
+    },
+    {
+      id: 3,
+      emoji: "🦴",
+      name: "Bone",
+      hints: ["Part of skeleton", "Made of calcium", "Protects organs"],
+      category: "Biology",
+      difficulty: "medium"
+    },
+    {
+      id: 4,
+      emoji: "🧬",
+      name: "DNA",
+      hints: ["Contains genetic code", "Double helix shape", "Found in cells"],
+      category: "Biology",
+      difficulty: "hard"
+    },
+    {
+      id: 5,
+      emoji: "⚛️",
+      name: "Atom",
+      hints: ["Smallest unit of matter", "Has protons and electrons", "Building block of elements"],
+      category: "Chemistry",
+      difficulty: "medium"
+    },
+    {
+      id: 6,
+      emoji: "🔭",
+      name: "Telescope",
+      hints: ["Used to see far away", "Astronomers use this", "Can see stars and planets"],
+      category: "Science",
+      difficulty: "easy"
+    },
+    {
+      id: 7,
+      emoji: "🧮",
+      name: "Abacus",
+      hints: ["Ancient calculator", "Uses beads to count", "Still used for math"],
+      category: "Math",
+      difficulty: "medium"
+    },
+    {
+      id: 8,
+      emoji: "📐",
+      name: "Triangle",
+      hints: ["Has three sides", "Shape with three angles", "Used in geometry"],
+      category: "Math",
+      difficulty: "easy"
+    },
+    {
+      id: 9,
+      emoji: "🗺️",
+      name: "Map",
+      hints: ["Shows locations", "Helps with navigation", "Can show countries"],
+      category: "Geography",
+      difficulty: "easy"
+    },
+    {
+      id: 10,
+      emoji: "🏛️",
+      name: "Museum",
+      hints: ["Displays historical artifacts", "Educational building", "Preserves culture"],
+      category: "History",
+      difficulty: "medium"
     }
-  }, [gameState, startTime]);
+  ];
 
-  // Blur reduction effect
-  useEffect(() => {
-    if (gameState === 'playing' && !guessedCorrectly && blurLevel > 0) {
-      const blurTimer = setInterval(() => {
-        setBlurLevel(prev => Math.max(0, prev - 2)); // Reduce blur every 2 seconds
-      }, 2000);
-      return () => clearInterval(blurTimer);
-    }
-  }, [gameState, guessedCorrectly, blurLevel]);
+  const shuffledPictures = [...pictures].sort(() => Math.random() - 0.5);
 
-  // Handle guess submission
-  const handleGuessSubmit = () => {
-    if (!guess.trim()) return;
+  const currentPic = shuffledPictures[currentPicture];
 
-    const currentPicture = shuffledPictures[currentPictureIndex];
-    const isCorrect = guess.toLowerCase().trim() === currentPicture.answer.toLowerCase();
+  const handleGuess = () => {
+    if (!userGuess.trim()) return;
+
+    const isCorrect = userGuess.toLowerCase().trim() === currentPic.name.toLowerCase();
     
     if (isCorrect) {
-      setGuessedCorrectly(true);
+      // Calculate points based on difficulty and hints used
+      let points = 0;
+      switch (currentPic.difficulty) {
+        case 'easy': points = 10; break;
+        case 'medium': points = 20; break;
+        case 'hard': points = 30; break;
+      }
       
-      // Calculate score based on speed and blur level
-      const timeToGuess = (Date.now() - pictureStartTime) / 1000;
-      const speedBonus = Math.max(0, 20 - timeToGuess); // Bonus for quick guesses
-      const clarityBonus = blurLevel; // More points for guessing with higher blur
-      const hintPenalty = hintsUsed * 5; // Penalty for using hints
-      const pointsEarned = Math.floor(50 + speedBonus + clarityBonus - hintPenalty);
+      // Reduce points for hints used
+      points = Math.max(5, points - (hintsUsed * 5));
       
-      setScore(prev => prev + Math.max(10, pointsEarned)); // Minimum 10 points
+      setScore(prev => prev + points);
+      setQuestionsAnswered(prev => prev + 1);
       
-      // Move to next picture after brief delay
-      setTimeout(() => {
-        if (currentPictureIndex < shuffledPictures.length - 1) {
-          setCurrentPictureIndex(prev => prev + 1);
-          setBlurLevel(20);
-          setGuess("");
-          setGuessedCorrectly(false);
-          setPictureStartTime(Date.now());
-          setHintsUsed(0);
-        } else {
-          endGame();
-        }
-      }, 2000);
+      // Move to next picture
+      if (currentPicture < shuffledPictures.length - 1) {
+        setCurrentPicture(prev => prev + 1);
+        setUserGuess("");
+        setShowHint(false);
+        setHintsUsed(0);
+      } else {
+        handleGameEnd();
+      }
     } else {
-      // Wrong guess - provide feedback
-      setGuess("");
-      // TODO: Add visual feedback for wrong answer
+      setLives(prev => prev - 1);
+      if (lives <= 1) {
+        handleGameEnd();
+      }
     }
+    
+    setUserGuess("");
   };
 
-  // Handle hint request
-  const showHint = () => {
-    if (hintsUsed < shuffledPictures[currentPictureIndex].hints.length) {
+  const useHint = () => {
+    if (hintsUsed < currentPic.hints.length) {
+      setShowHint(true);
       setHintsUsed(prev => prev + 1);
     }
   };
 
-  // Handle Enter key press
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleGuessSubmit();
-    }
+  const handleGameEnd = () => {
+    setGameEnded(true);
+    const finalScore = score;
+    const xpEarned = Math.round(finalScore * 1.4);
+    onGameEnd(finalScore, xpEarned);
   };
 
-  // End game
-  const endGame = () => {
-    setGameState('finished');
-    const xpEarned = Math.floor(score * 1.4);
-    onGameEnd(score, xpEarned);
+  const startGame = () => {
+    setGameStarted(true);
+    setCurrentPicture(0);
+    setScore(0);
+    setLives(3);
+    setUserGuess("");
+    setShowHint(false);
+    setHintsUsed(0);
+    setQuestionsAnswered(0);
+    setGameEnded(false);
   };
 
-  // Skip current picture
-  const skipPicture = () => {
-    if (currentPictureIndex < shuffledPictures.length - 1) {
-      setCurrentPictureIndex(prev => prev + 1);
-      setBlurLevel(20);
-      setGuess("");
-      setGuessedCorrectly(false);
-      setPictureStartTime(Date.now());
-      setHintsUsed(0);
-    } else {
-      endGame();
-    }
-  };
-
-  // Waiting screen
-  if (gameState === 'waiting') {
+  if (!gameStarted) {
     return (
-      <div className="mobile-container">
-        <div className="page-content">
-          <div className="content-safe-wide section-spacing text-center">
-            {/* Header */}
-            <div className="mb-8">
-              <div className="w-20 h-20 bg-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Camera className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-3xl font-bold text-primary-contrast mb-2">Guess the Picture</h1>
-              <p className="text-secondary-contrast">Identify images as they become clearer!</p>
-            </div>
+      <div className="mobile-container bg-gradient-to-br from-green-500 to-teal-600">
+        <div className="flex flex-col items-center justify-center h-full text-white p-6">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="absolute top-4 left-4 text-white hover:bg-white hover:bg-opacity-20"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
 
-            {/* Rules */}
-            <div className="mobile-card mb-8">
-              <h3 className="font-semibold text-primary-contrast mb-4">How to Play:</h3>
-              <div className="text-left space-y-2 text-secondary-contrast">
-                <div>• Images start very blurry and clear up over time</div>
-                <div>• Guess earlier for more points</div>
-                <div>• Use hints if you're stuck (points penalty)</div>
-                <div>• Complete all pictures to finish</div>
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Camera className="w-10 h-10" />
+            </div>
+            <h1 className="text-3xl font-bold mb-2">Guess the Picture</h1>
+            <p className="text-lg opacity-90">Look at the emoji and guess what it represents!</p>
+          </div>
+
+          <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm">
+            <h3 className="font-semibold mb-4 text-center">How to Play</h3>
+            <ul className="space-y-2 text-sm">
+              <li>• Look at the emoji shown</li>
+              <li>• Type what you think it represents</li>
+              <li>• Use hints if you're stuck</li>
+              <li>• Easy: 10 points, Medium: 20, Hard: 30</li>
+              <li>• You have 3 lives - don't waste them!</li>
+            </ul>
+          </div>
+
+          <Button
+            onClick={startGame}
+            size="lg"
+            className="bg-white text-green-600 hover:bg-gray-100 font-bold px-8 py-3"
+            data-testid="button-start-game"
+          >
+            Start Guessing
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameEnded) {
+    const finalScore = score;
+    const xpEarned = Math.round(finalScore * 1.4);
+    
+    return (
+      <div className="mobile-container bg-gradient-to-br from-purple-600 to-indigo-700">
+        <div className="flex flex-col items-center justify-center h-full text-white p-6">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trophy className="w-10 h-10" />
+            </div>
+            <h1 className="text-3xl font-bold mb-2">Game Complete!</h1>
+            <p className="text-lg opacity-90">Great guessing skills!</p>
+          </div>
+
+          <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm text-center">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-2xl font-bold text-yellow-300">{finalScore}</div>
+                <div className="text-sm opacity-80">Points</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-green-300">{xpEarned}</div>
+                <div className="text-sm opacity-80">XP</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{questionsAnswered}</div>
+                <div className="text-sm opacity-80">Correct</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold">{3 - lives}</div>
+                <div className="text-sm opacity-80">Wrong</div>
               </div>
             </div>
+          </div>
 
-            {/* Start button */}
+          <div className="space-y-3 w-full max-w-sm">
             <Button
               onClick={startGame}
-              className="mobile-button-large w-full bg-pink-500 hover:bg-pink-600 text-white"
-              data-testid="button-start-guess-picture"
+              className="w-full bg-white text-green-600 hover:bg-gray-100 font-bold"
+              data-testid="button-play-again"
             >
-              Start Guessing
+              Play Again
             </Button>
-
             <Button
               onClick={onBack}
-              variant="ghost"
-              className="mt-4 text-secondary-contrast"
+              variant="outline"
+              className="w-full border-white text-white hover:bg-white hover:text-green-600"
               data-testid="button-back-to-games"
             >
               Back to Games
@@ -220,204 +284,113 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
     );
   }
 
-  // Game over screen
-  if (gameState === 'finished') {
-    const xpEarned = Math.floor(score * 1.4);
-    return (
-      <div className="mobile-container">
-        <div className="page-content">
-          <div className="content-safe-wide section-spacing text-center">
-            {/* Header */}
-            <div className="mb-8">
-              <div className="w-20 h-20 bg-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Trophy className="w-10 h-10 text-white" />
-              </div>
-              <h1 className="text-3xl font-bold text-primary-contrast mb-2">Great Job!</h1>
-              <p className="text-secondary-contrast">You've identified all the pictures!</p>
+  return (
+    <div className="mobile-container bg-gradient-to-br from-green-500 to-teal-600">
+      <div className="flex flex-col h-full text-white p-6">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="text-white hover:bg-white hover:bg-opacity-20"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          
+          <div className="flex items-center space-x-4 text-sm">
+            <div className="flex items-center space-x-1">
+              <Eye className="w-4 h-4" />
+              <span className="font-bold" data-testid="text-lives">{lives}</span>
             </div>
-
-            {/* Results */}
-            <div className="mobile-card mb-8">
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-pink-500 mb-2" data-testid="text-final-score">
-                    {score}
-                  </div>
-                  <div className="text-secondary-contrast">Final Score</div>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4 text-center">
-                  <div>
-                    <div className="text-xl font-bold text-blue-500" data-testid="text-total-time">
-                      {Math.floor(gameTime / 60)}:{(gameTime % 60).toString().padStart(2, '0')}
-                    </div>
-                    <div className="text-xs text-secondary-contrast">Total Time</div>
-                  </div>
-                  <div>
-                    <div className="text-xl font-bold text-green-500" data-testid="text-xp-earned">
-                      +{xpEarned}
-                    </div>
-                    <div className="text-xs text-secondary-contrast">XP Earned</div>
-                  </div>
-                </div>
-              </div>
+            <div className="text-center">
+              <div className="font-bold" data-testid="text-score">{score}</div>
+              <div className="opacity-80">Score</div>
             </div>
-
-            {/* Action buttons */}
-            <div className="space-y-3">
-              <Button
-                onClick={startGame}
-                className="mobile-button w-full bg-pink-500 hover:bg-pink-600 text-white"
-                data-testid="button-play-again"
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Play Again
-              </Button>
-              
-              <Button
-                onClick={onBack}
-                variant="outline"
-                className="mobile-button w-full"
-                data-testid="button-back-to-games"
-              >
-                Back to Games
-              </Button>
+            <div className="text-center">
+              <div className="font-bold" data-testid="text-progress">{currentPicture + 1}/{shuffledPictures.length}</div>
+              <div className="opacity-80">Picture</div>
             </div>
           </div>
         </div>
-      </div>
-    );
-  }
 
-  // Playing screen
-  const currentPicture = shuffledPictures[currentPictureIndex];
-  
-  return (
-    <div className="mobile-container">
-      <div className="page-content">
-        <div className="content-safe-wide">
-          {/* Game header */}
-          <div className="mobile-card mb-6">
-            <div className="flex items-center justify-between">
-              <div className="text-center">
-                <div className="text-lg font-bold text-pink-500" data-testid="text-current-score">
-                  {score}
-                </div>
-                <div className="text-xs text-secondary-contrast">Score</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="text-lg font-bold text-blue-500" data-testid="text-picture-progress">
-                  {currentPictureIndex + 1}/{shuffledPictures.length}
-                </div>
-                <div className="text-xs text-secondary-contrast">Pictures</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="text-lg font-bold text-orange-500" data-testid="text-blur-level">
-                  {Math.max(0, 100 - (blurLevel * 5))}%
-                </div>
-                <div className="text-xs text-secondary-contrast">Clear</div>
-              </div>
-            </div>
+        {/* Progress Bar */}
+        <div className="mb-6">
+          <div className="flex justify-between text-sm mb-2">
+            <span>{currentPic.category}</span>
+            <span className={`capitalize ${
+              currentPic.difficulty === 'easy' ? 'text-green-300' :
+              currentPic.difficulty === 'medium' ? 'text-yellow-300' : 'text-red-300'
+            }`}>
+              {currentPic.difficulty}
+            </span>
           </div>
+          <div className="w-full bg-white bg-opacity-20 rounded-full h-2">
+            <div 
+              className="bg-white rounded-full h-2 transition-all duration-300"
+              style={{ width: `${((currentPicture + 1) / shuffledPictures.length) * 100}%` }}
+            />
+          </div>
+        </div>
 
-          {/* Picture display */}
-          {currentPicture && (
-            <div className="mobile-card mb-6 text-center">
-              <div className="mb-4">
-                <img
-                  src={currentPicture.imageUrl}
-                  alt="Guess this picture"
-                  className="w-full max-w-sm mx-auto rounded-lg"
-                  style={{
-                    filter: `blur(${blurLevel}px)`,
-                    transition: 'filter 0.5s ease-in-out'
-                  }}
-                  data-testid="picture-to-guess"
-                />
+        {/* Picture Display */}
+        <div className="flex-1 flex flex-col justify-center">
+          <Card className="bg-white bg-opacity-10 border-none mb-6">
+            <CardContent className="p-8 text-center">
+              <div className="text-8xl mb-6" data-testid="emoji-display">
+                {currentPic.emoji}
               </div>
+              <p className="text-lg opacity-90 mb-4">What does this represent?</p>
               
-              {/* Clarity indicator */}
-              <div className="flex items-center justify-center space-x-2 text-secondary-contrast">
-                <Eye className="w-4 h-4" />
-                <span className="text-sm">
-                  {blurLevel > 15 ? "Very Blurry" : blurLevel > 10 ? "Blurry" : blurLevel > 5 ? "Slightly Blurry" : "Clear"}
-                </span>
-              </div>
-            </div>
-          )}
+              {/* Hints */}
+              {showHint && hintsUsed > 0 && (
+                <div className="bg-white bg-opacity-10 rounded-lg p-4 mb-4">
+                  <div className="text-sm font-semibold mb-2">Hints:</div>
+                  {currentPic.hints.slice(0, hintsUsed).map((hint, index) => (
+                    <div key={index} className="text-sm opacity-80">
+                      {index + 1}. {hint}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
-          {/* Hints */}
-          {currentPicture && hintsUsed > 0 && (
-            <div className="mobile-card mb-6">
-              <h3 className="font-semibold text-primary-contrast mb-3">Hints:</h3>
-              <div className="space-y-2">
-                {currentPicture.hints.slice(0, hintsUsed).map((hint, index) => (
-                  <div key={index} className="text-sm text-secondary-contrast bg-blue-50 dark:bg-blue-900 dark:bg-opacity-30 p-2 rounded">
-                    💡 {hint}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Input area */}
-          <div className="mobile-card mb-6">
-            <div className="space-y-4">
-              <div className="flex space-x-2">
-                <Input
-                  value={guess}
-                  onChange={(e) => setGuess(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  placeholder="What do you see?"
-                  className="flex-1"
-                  disabled={guessedCorrectly}
-                  data-testid="input-guess"
-                />
-                <Button
-                  onClick={handleGuessSubmit}
-                  disabled={!guess.trim() || guessedCorrectly}
-                  className="mobile-button px-6"
-                  data-testid="button-submit-guess"
-                >
-                  Guess
-                </Button>
-              </div>
-              
-              <div className="flex space-x-2">
-                <Button
-                  onClick={showHint}
-                  variant="outline"
-                  className="flex-1"
-                  disabled={hintsUsed >= currentPicture?.hints.length || guessedCorrectly}
-                  data-testid="button-show-hint"
-                >
-                  💡 Hint ({hintsUsed}/{currentPicture?.hints.length || 0})
-                </Button>
-                <Button
-                  onClick={skipPicture}
-                  variant="outline"
-                  className="flex-1"
-                  disabled={guessedCorrectly}
-                  data-testid="button-skip-picture"
-                >
-                  Skip
-                </Button>
-              </div>
-            </div>
+          {/* Input */}
+          <div className="space-y-4">
+            <input
+              type="text"
+              value={userGuess}
+              onChange={(e) => setUserGuess(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleGuess()}
+              placeholder="Type your guess..."
+              className="w-full p-4 rounded-lg bg-white text-black font-medium text-center text-lg"
+              data-testid="input-guess"
+              autoFocus
+            />
             
-            {guessedCorrectly && (
-              <div className="mt-4 text-center text-green-600 font-semibold">
-                ✅ Correct! Moving to next picture...
-              </div>
-            )}
+            <div className="flex space-x-3">
+              <Button
+                onClick={handleGuess}
+                disabled={!userGuess.trim()}
+                className="flex-1 bg-white text-green-600 hover:bg-gray-100 font-bold py-3"
+                data-testid="button-submit-guess"
+              >
+                Guess
+              </Button>
+              
+              <Button
+                onClick={useHint}
+                disabled={hintsUsed >= currentPic.hints.length}
+                variant="outline"
+                className="border-white text-white hover:bg-white hover:text-green-600 px-6"
+                data-testid="button-hint"
+              >
+                <Lightbulb className="w-5 h-5 mr-2" />
+                Hint ({hintsUsed}/{currentPic.hints.length})
+              </Button>
+            </div>
           </div>
-
-          {/* TODO: Add actual image loading and blurring */}
-          {/* TODO: Add category-based images (animals, geography, objects) */}
-          {/* TODO: Add difficulty levels with different blur reduction speeds */}
-          {/* TODO: Add sound effects for correct/incorrect guesses */}
         </div>
       </div>
     </div>
