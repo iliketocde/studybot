@@ -4,6 +4,7 @@ import { BottomNavigation } from "@/components/bottom-navigation";
 import { AIAssistant } from "@/components/ai-assistant";
 import { SubjectCard } from "@/components/subject-card";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LunaMascot, LunaWelcome } from "@/components/luna-mascot";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -121,11 +122,21 @@ export default function Dashboard() {
               <p className="text-sm opacity-90" data-testid="text-grade">Grade {user.grade}</p>
             </div>
           </div>
+          
           <div className="flex items-center space-x-2">
             <div className="flex items-center bg-white bg-opacity-20 rounded-lg px-3 py-2">
               <Coins className="w-4 h-4 mr-1 text-yellow-300" />
               <span className="text-sm font-bold">{user.coins || 0}</span>
             </div>
+            
+            {/* Luna Mascot in Header */}
+            <LunaMascot 
+              mood="happy" 
+              size="small" 
+              position="inline"
+              interactive={true}
+            />
+            
             <ThemeToggle />
             <Button
               variant="ghost"
@@ -137,6 +148,7 @@ export default function Dashboard() {
               <Settings className="w-5 h-5" />
             </Button>
           </div>
+
         </div>
         
         {/* Stats Row */}

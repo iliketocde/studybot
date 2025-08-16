@@ -5,6 +5,7 @@ import { Send, Sparkles, BookOpen, Brain, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { LunaMascot, LunaHelper } from "@/components/luna-mascot";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -115,11 +116,18 @@ export default function AITutor() {
           {/* Welcome State or Messages */}
           {messages.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center">
-              <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-purple-600 rounded-full flex items-center justify-center mb-6">
-                <Brain className="w-10 h-10 text-white" />
+              {/* Luna Mascot */}
+              <div className="mb-6">
+                <LunaMascot 
+                  mood="happy" 
+                  size="large" 
+                  position="inline"
+                  interactive={true}
+                  context="welcome"
+                />
               </div>
               <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">
-                Ask me anything
+                Hi! I'm Luna, your AI tutor
               </h2>
               <p className="text-gray-600 dark:text-gray-300 mb-8 max-w-sm">
                 I'm here to help you learn and understand any subject. What would you like to explore today?

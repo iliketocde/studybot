@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { LunaMascot, LunaHelper } from "@/components/luna-mascot";
 import { 
   ArrowLeft, 
   Clock, 
@@ -160,7 +161,16 @@ export default function BookReader({ bookId }: BookReaderProps) {
         </div>
 
         <div className="text-center">
-          <h1 className="text-xl font-bold mb-2">{book.title}</h1>
+          <div className="flex items-center justify-center space-x-3 mb-4">
+            <h1 className="text-xl font-bold">{book.title}</h1>
+            <LunaMascot 
+              mood="reading" 
+              size="small" 
+              position="inline"
+              interactive={true}
+              context="reading"
+            />
+          </div>
           <p className="text-emerald-100 text-sm mb-4">by {book.author}</p>
           
           <div className="flex items-center justify-center space-x-4 text-sm">
@@ -238,7 +248,16 @@ export default function BookReader({ bookId }: BookReaderProps) {
 
                 {currentPage === totalPages && (
                   <div>
-                    <p className="mb-4 font-semibold text-lg">The Conclusion</p>
+                    <div className="text-center mb-6">
+                      <LunaMascot 
+                        mood="celebration" 
+                        size="large" 
+                        position="inline"
+                        interactive={true}
+                        context="book-completion"
+                      />
+                    </div>
+                    <p className="mb-4 font-semibold text-lg text-center">The Conclusion</p>
                     <p>
                       As we reach the end of "{book.title}", we've journeyed through a remarkable 
                       exploration of {book.themes.join(", ").toLowerCase()}.
@@ -247,10 +266,15 @@ export default function BookReader({ bookId }: BookReaderProps) {
                       This {book.genre.toLowerCase()} has shown us the importance of the themes 
                       woven throughout its pages, leaving us with valuable lessons and unforgettable memories.
                     </p>
-                    <p className="mt-4 font-semibold text-emerald-600">
-                      Congratulations on completing this {book.pages}-page journey! 
-                      You've earned {book.xpReward} XP and {book.coinReward} coins for your dedication to reading.
-                    </p>
+                    <div className="mt-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-700">
+                      <p className="font-semibold text-emerald-600 text-center mb-2">
+                        🎉 Amazing job, reader! 
+                      </p>
+                      <p className="text-center">
+                        You've completed this {book.pages}-page journey! 
+                        You've earned <span className="font-bold">{book.xpReward} XP</span> and <span className="font-bold">{book.coinReward} coins</span> for your dedication to reading.
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

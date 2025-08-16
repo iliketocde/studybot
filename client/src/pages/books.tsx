@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { LunaMascot } from "@/components/luna-mascot";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -75,9 +76,18 @@ export default function Books() {
       {/* Header */}
       <div className="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 content-safe-wide text-white page-header">
         <div className="text-center">
-          <Book className="w-16 h-16 mx-auto mb-4" />
+          <div className="flex items-center justify-center space-x-4 mb-4">
+            <Book className="w-16 h-16" />
+            <LunaMascot 
+              mood="excited" 
+              size="medium" 
+              position="inline"
+              interactive={true}
+              context="reading"
+            />
+          </div>
           <h1 className="text-2xl font-bold mb-2">Reading Library</h1>
-          <p className="text-emerald-100 text-sm">Discover amazing books at your reading level</p>
+          <p className="text-emerald-100 text-sm">Luna and I picked these books just for you!</p>
           <div className="mt-4 text-center">
             <Badge variant="secondary" className="bg-white bg-opacity-20 text-white">
               Your Reading Level: {userReadingLevel}

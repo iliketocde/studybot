@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { LunaMascot, LunaCelebration } from "@/components/luna-mascot";
 import { Trophy, Star, ArrowRight, RotateCcw } from "lucide-react";
 
 interface Player {
@@ -144,6 +145,7 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [showLunaCelebration, setShowLunaCelebration] = useState(false);
 
   const [player, setPlayer] = useState<Player>({
     x: 50,
@@ -363,6 +365,8 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
     
     if (correct) {
       setScore(prev => prev + 50);
+      setShowLunaCelebration(true);
+      setTimeout(() => setShowLunaCelebration(false), 3000);
     }
   };
 
@@ -493,8 +497,18 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold">{level.questions[currentQuestionIndex].text}</h3>
+            <div className="flex justify-between items-start mb-4">
+              <div className="flex items-center space-x-3">
+                <LunaMascot 
+                  mood="thinking" 
+                  size="small" 
+                  position="inline"
+                  interactive={true}
+                />
+                <div>
+                  <h3 className="text-lg font-semibold">{level.questions[currentQuestionIndex].text}</h3>
+                </div>
+              </div>
               <Badge variant="outline">Question {currentQuestionIndex + 1} of {level.questions.length}</Badge>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -531,6 +545,14 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
             )}
           </CardContent>
         </Card>
+      )}
+      
+      {/* Luna Celebration Overlay */}
+      {showLunaCelebration && (
+        <LunaCelebration
+          achievement="Great job! You got it right!"
+          onClose={() => setShowLunaCelebration(false)}
+        />
       )}
     </div>
   );
