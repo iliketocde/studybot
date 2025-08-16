@@ -39,7 +39,7 @@ export default function Dashboard() {
   if (userLoading || progressLoading) {
     return (
       <div className="mobile-container">
-        <div className="flex items-center justify-center min-h-screen">
+        <div className="flex items-center justify-center h-screen">
           <div className="text-center">
             <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-gray-600 dark:text-gray-400">Loading your dashboard...</p>

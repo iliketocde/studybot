@@ -137,19 +137,19 @@ export default function Profile() {
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
             <div className="text-2xl font-bold text-primary" data-testid="text-profile-xp">
-              {user.xp.toLocaleString()}
+              {(user.xp || 0).toLocaleString()}
             </div>
             <div className="text-xs text-gray-600 dark:text-gray-400">Total XP</div>
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
             <div className="text-2xl font-bold text-green-500" data-testid="text-profile-streak">
-              {user.streak}
+              {user.streak || 0}
             </div>
             <div className="text-xs text-gray-600 dark:text-gray-400">Day Streak</div>
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
             <div className="text-2xl font-bold text-pink-500" data-testid="text-profile-badges">
-              {user.badges.length}
+              {(user.badges || []).length}
             </div>
             <div className="text-xs text-gray-600 dark:text-gray-400">Badges</div>
           </div>

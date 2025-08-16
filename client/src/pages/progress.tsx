@@ -155,7 +155,7 @@ export default function Progress() {
                           Level {item.level}
                         </div>
                         <div className="text-xs text-gray-600 dark:text-gray-400">
-                          {item.xp.toLocaleString()} XP
+                          {(item.xp || 0).toLocaleString()} XP
                         </div>
                       </div>
                     </div>
