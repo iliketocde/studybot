@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { GRADES } from "@/lib/constants";
 
 export default function Login() {
@@ -36,6 +36,9 @@ export default function Login() {
       const response = await apiRequest("POST", endpoint, payload);
       const data = await response.json();
 
+      // Invalidate auth cache so the user gets redirected properly
+      queryClient.setQueryData(["/api/auth/me"], data);
+      
       toast({
         title: "Success",
         description: isLogin ? "Welcome back!" : "Account created successfully!",
