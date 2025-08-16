@@ -390,6 +390,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user profile
+  app.put("/api/auth/profile", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    try {
+      const { name, grade, subjects, darkMode } = req.body;
+      await storage.updateUser(userId, { name, grade, subjects, darkMode });
+      res.json({ message: "Profile updated successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  // Avatar upload endpoint
+  app.post("/api/avatars/upload", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    try {
+      const { ObjectStorageService } = await import("./objectStorage");
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getAvatarUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to generate upload URL" });
+    }
+  });
+
+  // Update user avatar
+  app.put("/api/auth/avatar", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    try {
+      const { avatarUrl } = req.body;
+      
+      // Normalize the avatar URL
+      const { ObjectStorageService } = await import("./objectStorage");
+      const objectStorageService = new ObjectStorageService();
+      const normalizedPath = objectStorageService.normalizeAvatarPath(avatarUrl);
+      
+      await storage.updateUser(userId, { avatar: normalizedPath });
+      res.json({ message: "Avatar updated successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update avatar" });
+    }
+  });
+
+  // Serve avatar files
+  app.get("/avatars/:avatarPath(*)", async (req, res) => {
+    try {
+      const { ObjectStorageService, ObjectNotFoundError } = await import("./objectStorage");
+      const objectStorageService = new ObjectStorageService();
+      const avatarFile = await objectStorageService.getAvatarFile(req.path);
+      objectStorageService.downloadObject(avatarFile, res);
+    } catch (error) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

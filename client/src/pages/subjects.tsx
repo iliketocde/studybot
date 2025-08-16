@@ -1,45 +1,94 @@
 import { useQuery } from "@tanstack/react-query";
-import { Book, Target, Clock, TrendingUp } from "lucide-react";
+import { useLocation } from "wouter";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { AIAssistant } from "@/components/ai-assistant";
-import { SubjectCard } from "@/components/subject-card";
-import { ProgressChart } from "@/components/progress-chart";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useLocation } from "wouter";
-import { UserProgress, Subject, User } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Subject, UserProgress } from "@shared/schema";
+import { BookOpen, Trophy, Clock, Target, ExternalLink } from "lucide-react";
 
 export default function Subjects() {
   const [, navigate] = useLocation();
 
-  // Fetch user data
-  const { data: userData } = useQuery<{ user: User }>({
-    queryKey: ["/api/auth/me"],
+  const { data: subjectsData, isLoading: subjectsLoading } = useQuery<{ subjects: Subject[] }>({
+    queryKey: ["/api/subjects"],
   });
 
-  // Fetch user progress
   const { data: progressData, isLoading } = useQuery<{ progress: UserProgress[] }>({
     queryKey: ["/api/progress"],
   });
 
-  const handleSubjectClick = (subject: Subject) => {
-    // Navigate to subject detail page (to be implemented)
-    navigate('/games');
+  // Curriculum content for each subject with actual learning resources
+  const curriculumContent: Record<string, { lessons: { title: string; url: string; description: string }[] }> = {
+    "Math": {
+      lessons: [
+        { title: "Basic Arithmetic", url: "https://www.khanacademy.org/math/arithmetic", description: "Master addition, subtraction, multiplication, and division" },
+        { title: "Fractions", url: "https://www.khanacademy.org/math/arithmetic/arith-fractions", description: "Understanding and working with fractions" },
+        { title: "Decimals", url: "https://www.khanacademy.org/math/arithmetic/arith-decimals", description: "Learn about decimal numbers and operations" },
+        { title: "Algebra Basics", url: "https://www.khanacademy.org/math/algebra-basics", description: "Introduction to algebraic thinking" },
+        { title: "Geometry", url: "https://www.khanacademy.org/math/basic-geometry", description: "Shapes, angles, and spatial reasoning" },
+      ]
+    },
+    "Science": {
+      lessons: [
+        { title: "Biology Basics", url: "https://www.khanacademy.org/science/biology", description: "Life science fundamentals" },
+        { title: "Chemistry Introduction", url: "https://www.khanacademy.org/science/chemistry", description: "Matter, atoms, and chemical reactions" },
+        { title: "Physics Concepts", url: "https://www.khanacademy.org/science/physics", description: "Motion, energy, and forces" },
+        { title: "Earth Science", url: "https://www.khanacademy.org/science/cosmology-and-astronomy", description: "Our planet and the universe" },
+        { title: "Scientific Method", url: "https://www.khanacademy.org/science/high-school-biology/hs-biology-foundations", description: "How scientists think and work" },
+      ]
+    },
+    "English": {
+      lessons: [
+        { title: "Reading Comprehension", url: "https://www.khanacademy.org/humanities/reading-comprehension", description: "Understanding and analyzing texts" },
+        { title: "Grammar Fundamentals", url: "https://www.khanacademy.org/humanities/grammar", description: "Parts of speech and sentence structure" },
+        { title: "Writing Skills", url: "https://www.khanacademy.org/humanities/grammar/parts-of-speech-the-noun", description: "Essays, stories, and creative writing" },
+        { title: "Vocabulary Building", url: "https://www.khanacademy.org/test-prep/sat/sat-reading-writing-practice", description: "Expand your word knowledge" },
+        { title: "Literature Analysis", url: "https://www.khanacademy.org/humanities/ap-english-literature", description: "Understanding themes and literary devices" },
+      ]
+    },
+    "History": {
+      lessons: [
+        { title: "World History", url: "https://www.khanacademy.org/humanities/world-history", description: "Major civilizations and events" },
+        { title: "US History", url: "https://www.khanacademy.org/humanities/us-history", description: "American historical development" },
+        { title: "Geography", url: "https://www.khanacademy.org/humanities/geography", description: "Countries, capitals, and cultures" },
+        { title: "Civics", url: "https://www.khanacademy.org/humanities/us-government-and-civics", description: "Government and citizenship" },
+        { title: "Ancient Civilizations", url: "https://www.khanacademy.org/humanities/world-history/world-history-beginnings", description: "Early human societies" },
+      ]
+    }
   };
 
-  if (isLoading) {
+  const handleSubjectClick = (subject: Subject) => {
+    const lessons = curriculumContent[subject.name]?.lessons || [];
+    if (lessons.length > 0) {
+      // Open first lesson in a new tab
+      window.open(lessons[0].url, '_blank');
+    } else {
+      // Fallback to games page
+      navigate('/games');
+    }
+  };
+
+  const handleLessonClick = (url: string) => {
+    window.open(url, '_blank');
+  };
+
+  if (subjectsLoading || isLoading) {
     return (
       <div className="mobile-container">
-        <div className="flex items-center justify-center min-h-screen">
+        <div className="flex items-center justify-center h-screen">
           <div className="text-center">
             <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-gray-600 dark:text-gray-400">Loading your subjects...</p>
+            <p className="text-gray-600 dark:text-gray-400">Loading subjects...</p>
           </div>
         </div>
       </div>
     );
   }
 
-  const user = userData?.user;
+  const subjects = subjectsData?.subjects || [];
   const progress = progressData?.progress || [];
 
   return (
@@ -52,145 +101,124 @@ export default function Subjects() {
       </div>
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-500 to-blue-500 px-6 py-6 text-white">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-2xl font-bold">My Subjects</h1>
-            <p className="text-sm opacity-90">Track your learning progress</p>
-          </div>
-          <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-            <Book className="w-6 h-6" />
-          </div>
-        </div>
-
-        {/* Progress Overview */}
-        <div className="grid grid-cols-3 gap-4 text-center">
-          <div>
-            <div className="text-2xl font-bold" data-testid="text-total-subjects">
-              {progress.length}
-            </div>
-            <div className="text-xs opacity-80">Subjects</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold" data-testid="text-avg-progress">
-              {progress.length > 0 ? Math.round(progress.reduce((sum, p) => sum + p.progress, 0) / progress.length) : 0}%
-            </div>
-            <div className="text-xs opacity-80">Avg Progress</div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold" data-testid="text-total-xp">
-              {progress.reduce((sum, p) => sum + p.xp, 0)}
-            </div>
-            <div className="text-xs opacity-80">Subject XP</div>
-          </div>
+      <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 content-safe-wide text-white page-header">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-2">Subjects</h1>
+          <p className="text-purple-100 text-sm">Choose a subject to start learning</p>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="page-content">
-        <div className="section-spacing content-safe-wide">
-        {/* Weekly Progress Chart */}
-        <div className="bg-white dark:bg-card rounded-xl p-4 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">This Week's Progress</h2>
-            <TrendingUp className="w-5 h-5 text-primary" />
-          </div>
-          <ProgressChart 
-            data={progress.length > 0 ? progress.map(p => p.xp || 0) : [0, 0, 0, 0, 0]} 
-            labels={progress.length > 0 ? progress.map(p => p.subject?.name?.charAt(0) || "?") : ["M", "T", "W", "T", "F"]}
-          />
+      {/* Subjects Grid */}
+      <div className="page-content space-y-6">
+        <div className="grid grid-cols-2 gap-4">
+          {subjects.map((subject) => {
+            const subjectProgress = progress.find(p => p.subjectId === subject.id);
+            const progressPercent = subjectProgress ? (subjectProgress.progress / 100) * 100 : 0;
+            
+            return (
+              <Card 
+                key={subject.id} 
+                className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-purple-300"
+                onClick={() => handleSubjectClick(subject)}
+                data-testid={`subject-card-${subject.id}`}
+              >
+                <CardContent className="p-4 text-center">
+                  <div className="text-4xl mb-3">{subject.icon}</div>
+                  <h3 className="font-semibold text-gray-800 dark:text-white mb-2">{subject.name}</h3>
+                  
+                  {/* Progress Bar */}
+                  <div className="mb-3">
+                    <Progress value={progressPercent} className="h-2" />
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                      {Math.round(progressPercent)}% Complete
+                    </p>
+                  </div>
+
+                  {/* Level Badge */}
+                  <Badge variant="secondary" className="text-xs">
+                    Level {subjectProgress?.level || 1}
+                  </Badge>
+
+                  {/* XP Display */}
+                  <div className="flex items-center justify-center mt-2 text-xs text-purple-600">
+                    <Trophy className="w-3 h-3 mr-1" />
+                    {subjectProgress?.xp || 0} XP
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
-        {/* Subject Grid */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">Subjects</h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-primary"
-              onClick={() => navigate('/profile')}
-              data-testid="button-manage-subjects"
-            >
-              Manage
-            </Button>
-          </div>
+        {/* Curriculum Lessons Section */}
+        <div className="space-y-4">
+          <h2 className="text-xl font-bold text-gray-800 dark:text-white flex items-center">
+            <BookOpen className="w-5 h-5 mr-2" />
+            Available Lessons
+          </h2>
           
-          {progress.length === 0 ? (
-            <div className="text-center py-12">
-              <Target className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-600 dark:text-gray-400 mb-2">
-                No subjects found
-              </h3>
-              <p className="text-gray-500 dark:text-gray-500 mb-4">
-                Configure your grade and subjects in settings
-              </p>
+          {Object.entries(curriculumContent).map(([subjectName, content]) => (
+            <Card key={subjectName}>
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-lg mb-3 text-purple-700 dark:text-purple-300">
+                  {subjectName} Curriculum
+                </h3>
+                <div className="space-y-3">
+                  {content.lessons.map((lesson, index) => (
+                    <div 
+                      key={index}
+                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                      onClick={() => handleLessonClick(lesson.url)}
+                      data-testid={`lesson-${subjectName}-${index}`}
+                    >
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-800 dark:text-white">{lesson.title}</h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{lesson.description}</p>
+                      </div>
+                      <ExternalLink className="w-4 h-4 text-purple-600 ml-2" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Quick Actions */}
+        <Card>
+          <CardContent className="p-4">
+            <h3 className="font-semibold mb-3 flex items-center">
+              <Target className="w-4 h-4 mr-2" />
+              Quick Actions
+            </h3>
+            <div className="grid grid-cols-2 gap-3">
               <Button 
-                onClick={() => navigate('/profile')}
-                data-testid="button-setup-subjects"
+                variant="outline" 
+                size="sm"
+                onClick={() => navigate('/games')}
+                className="flex items-center justify-center space-x-2"
+                data-testid="button-practice-games"
               >
-                Set Up Subjects
+                <Trophy className="w-4 h-4" />
+                <span>Practice Games</span>
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => navigate('/ai-tutor')}
+                className="flex items-center justify-center space-x-2"
+                data-testid="button-ask-luna"
+              >
+                <Clock className="w-4 h-4" />
+                <span>Ask Luna</span>
               </Button>
             </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-4">
-              {progress.map((item) => {
-                if (!item.subject) return null;
-                
-                return (
-                  <div key={item.id} className="space-y-2">
-                    <SubjectCard
-                      name={item.subject.name}
-                      icon={item.subject.icon}
-                      color={item.subject.color}
-                      level={item.level}
-                      progress={item.progress}
-                      onClick={() => handleSubjectClick(item.subject!)}
-                    />
-                    
-                    {/* Subject Details */}
-                    <div className="bg-white dark:bg-card rounded-lg p-3 shadow-sm">
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center space-x-2">
-                          <Clock className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-600 dark:text-gray-400">
-                            Last studied: {item.lastStudied ? new Date(item.lastStudied).toLocaleDateString() : 'Never'}
-                          </span>
-                        </div>
-                        <span className="text-primary font-medium">
-                          Level {item.level}
-                        </span>
-                      </div>
-                      
-                      <div className="mt-2">
-                        <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                          <span>Progress</span>
-                          <span>{item.progress}%</span>
-                        </div>
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                          <div 
-                            className="bg-primary h-2 rounded-full transition-all duration-300"
-                            style={{ width: `${item.progress}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between mt-3 text-xs">
-                        <span className="text-gray-500 dark:text-gray-400">XP Earned</span>
-                        <span className="font-medium text-primary">{item.xp}</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       <BottomNavigation />
-      <AIAssistant currentPage="subjects" context={`User viewing subjects. Progress: ${progress.length} subjects tracked`} />
+      <AIAssistant currentPage="subjects" context="User browsing subjects and curriculum content" />
     </div>
   );
 }

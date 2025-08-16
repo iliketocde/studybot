@@ -17,7 +17,7 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
   ];
 
   return (
-    <div className={`fixed bottom-0 left-0 right-0 border-t border-gray-200 dark:border-gray-700 z-[100] safe-area-bottom ${className || ''}`} style={{ backgroundColor: 'hsl(var(--card))' }}>
+    <div className={`fixed-bottom-nav border-t border-gray-200 dark:border-gray-700 safe-area-bottom ${className || ''}`} style={{ backgroundColor: 'hsl(var(--card))' }}>
       <div className="w-full max-w-md mx-auto">
         <div className="px-4 py-3 pb-safe">
           <div className="flex justify-around items-center">

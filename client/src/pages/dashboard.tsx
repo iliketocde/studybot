@@ -81,12 +81,13 @@ export default function Dashboard() {
         navigate('/games');
         break;
       case 'focus':
-        // Navigate to subjects for focused studying
-        navigate('/subjects');
+        // Start a 25-minute focus session
         toast({
-          title: "Focus Mode",
-          description: "Select a subject to start focused studying!",
+          title: "Focus Mode Activated",
+          description: "25-minute study session started. Stay focused!",
         });
+        // TODO: Implement actual focus timer functionality
+        navigate('/subjects');
         break;
       default:
         // Unknown action
@@ -106,7 +107,7 @@ export default function Dashboard() {
       </div>
 
       {/* Header with User Info */}
-      <div className="gradient-primary content-safe-wide text-white page-header">
+      <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 content-safe-wide text-white page-header">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">

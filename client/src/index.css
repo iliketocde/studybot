@@ -10,7 +10,7 @@
   --card-foreground: hsl(210 25% 7.8431%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(210 25% 7.8431%);
-  --primary: hsl(196 100% 50%);
+  --primary: hsl(265 60% 60%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(210 25% 7.8431%);
   --secondary-foreground: hsl(0 0% 100%);
@@ -41,29 +41,30 @@
   --font-mono: Menlo, monospace;
   --radius: 1.3rem;
   
-  /* StudyQuest custom colors */
-  --primary-50: hsl(195 100% 95%);
-  --primary-500: hsl(196 100% 50%);
-  --primary-600: hsl(196 100% 43%);
-  --primary-700: hsl(229 100% 62%);
+  /* StudyQuest custom colors - Purple gradient theme */
+  --primary-50: hsl(265 100% 95%);
+  --primary-500: hsl(265 60% 60%);
+  --primary-600: hsl(265 65% 50%);
+  --primary-700: hsl(270 70% 45%);
+  --primary-800: hsl(275 80% 35%);
   
-  --secondary-pink: hsl(338 100% 70%);
-  --secondary-yellow: hsl(50 100% 70%);
-  --secondary-green: hsl(122 39% 49%);
+  --secondary-pink: hsl(320 80% 65%);
+  --secondary-purple: hsl(285 75% 65%);
+  --secondary-blue: hsl(240 75% 65%);
   
-  --dark-bg: hsl(0 0% 7.1%);
-  --dark-card: hsl(0 0% 11.8%);
+  --dark-bg: hsl(0 0% 3%);
+  --dark-card: hsl(0 0% 8%);
   --dark-text: hsl(210 40% 91.2%);
 }
 
 .dark {
-  --background: hsl(0 0% 7.1%);
+  --background: hsl(0 0% 3%);
   --foreground: hsl(200 6.6667% 91.1765%);
-  --card: hsl(0 0% 11.8%);
+  --card: hsl(0 0% 8%);
   --card-foreground: hsl(0 0% 85.0980%);
-  --popover: hsl(0 0% 7.1%);
+  --popover: hsl(0 0% 5%);
   --popover-foreground: hsl(200 6.6667% 91.1765%);
-  --primary: hsl(196 100% 50%);
+  --primary: hsl(265 60% 60%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(195.0000 15.3846% 94.9020%);
   --secondary-foreground: hsl(210 25% 7.8431%);
@@ -122,6 +123,95 @@
   .dark ::-webkit-scrollbar-thumb {
     background: #4a5568;
   }
+}
+
+/* Purple gradient utilities for consistent theming */
+.gradient-primary {
+  background: linear-gradient(135deg, hsl(var(--primary-500)) 0%, hsl(var(--primary-700)) 50%, hsl(var(--secondary-purple)) 100%);
+}
+
+.gradient-secondary {
+  background: linear-gradient(135deg, hsl(var(--secondary-purple)) 0%, hsl(var(--secondary-pink)) 100%);
+}
+
+/* Mobile container and layout styles */
+.mobile-container {
+  min-height: 100vh;
+  max-width: 428px;
+  margin: 0 auto;
+  position: relative;
+  overflow-x: hidden;
+  background: hsl(var(--background));
+}
+
+/* Status bar styling */
+.status-bar {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 428px;
+  height: 44px;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+}
+
+/* Page header with safe area */
+.page-header {
+  padding: 60px 20px 20px;
+  margin-top: 0;
+}
+
+/* Content areas with proper spacing */
+.content-safe-wide {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.page-content {
+  padding: 20px;
+  min-height: calc(100vh - 44px - 80px);
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Safe area for bottom navigation */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pb-safe {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* Fix taskbar overlay issues */
+.fixed-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 428px;
+  z-index: 200;
+}
+
+/* Prevent floating elements from interfering */
+.ai-chat-overlay {
+  z-index: 150;
+}
+
+.main-content {
+  padding-bottom: 100px; /* Space for bottom nav */
 }
 
 @layer components {

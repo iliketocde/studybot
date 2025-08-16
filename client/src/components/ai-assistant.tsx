@@ -22,6 +22,11 @@ interface Message {
 
 export function AIAssistant({ currentPage = "general", context = "", suggestions = true }: AIAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
+  
+  // Don't show floating AI assistant on the AI tutor page
+  if (currentPage === "ai-tutor") {
+    return null;
+  }
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);

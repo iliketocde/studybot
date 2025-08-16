@@ -10,6 +10,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   grade: text("grade").notNull(),
   subjects: jsonb("subjects").notNull().default([]),
+  avatar: text("avatar"), // URL to avatar image
   xp: integer("xp").notNull().default(0),
   streak: integer("streak").notNull().default(0),
   coins: integer("coins").notNull().default(0),
