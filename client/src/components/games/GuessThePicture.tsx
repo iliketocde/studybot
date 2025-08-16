@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { ArrowLeft, Camera, Eye, Trophy, Lightbulb, AlertTriangle } from "lucide-react";
+import { getAvatarEmoji } from "@/components/AvatarSelector";
+import { getThemeForGrade, getEncouragementMessage, getGameStyleForGrade } from "@/utils/gradeThemes";
+import type { User } from "@shared/schema";
 
 interface Picture {
   id: number;
@@ -27,6 +33,17 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
   const [showHint, setShowHint] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [questionsAnswered, setQuestionsAnswered] = useState(0);
+  
+  // Get user data for avatar and grade-based theming
+  const { data: userData } = useQuery({
+    queryKey: ["/api/auth/me"],
+    retry: false,
+  });
+  
+  const user = userData?.user as User;
+  const userGrade = user ? parseInt(user.grade) || 3 : 3;
+  const gameStyle = getGameStyleForGrade(userGrade);
+  const theme = getThemeForGrade(userGrade);
 
   // Educational pictures to guess
   const pictures: Picture[] = [
@@ -183,23 +200,42 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
 
   if (!gameStarted) {
     return (
-      <div className="mobile-container bg-gradient-to-br from-green-500 to-teal-600">
+      <div className={`mobile-container bg-gradient-to-br ${gameStyle.primaryGradient}`}>
         <div className="flex flex-col items-center justify-center h-full text-white p-6">
           <Button
             variant="ghost"
             onClick={onBack}
-            className="absolute top-4 left-4 text-white hover:bg-white hover:bg-opacity-20"
+            className={`absolute top-4 left-4 text-white hover:bg-white hover:bg-opacity-20 ${gameStyle.buttonClassName}`}
             data-testid="button-back"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
 
           <div className="text-center mb-8">
+            {/* Avatar Display */}
+            {user && (
+              <motion.div
+                initial={{ scale: 0, y: -50 }}
+                animate={{ scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                className="text-6xl mb-4"
+              >
+                {getAvatarEmoji(user.avatarCharacter || "default")}
+              </motion.div>
+            )}
+            
             <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
               <Camera className="w-10 h-10" />
             </div>
-            <h1 className="text-3xl font-bold mb-2">Guess the Picture</h1>
-            <p className="text-lg opacity-90">Look at the emoji and guess what it represents!</p>
+            <h1 className={`text-3xl font-bold mb-2 ${gameStyle.textClassName}`}>
+              {theme.gameElements.gameTitles.guessThePicture}
+            </h1>
+            <p className="text-lg opacity-90">
+              {theme.gameElements.encouragementTone === 'very-encouraging' 
+                ? "Let's guess what the emojis represent! You've got this! 🌟" 
+                : "Look at the emoji and guess what it represents!"
+              }
+            </p>
           </div>
 
           <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm">
@@ -216,10 +252,10 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
           <Button
             onClick={startGame}
             size="lg"
-            className="bg-white text-green-600 hover:bg-gray-100 font-bold px-8 py-3"
+            className={`bg-white text-green-600 hover:bg-gray-100 font-bold px-8 py-3 ${gameStyle.buttonClassName}`}
             data-testid="button-start-game"
           >
-            Start Guessing
+            {theme.gameElements.encouragementTone === 'very-encouraging' ? "Let's Start! 🚀" : "Start Guessing"}
           </Button>
         </div>
       </div>
@@ -237,11 +273,26 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
       <div className={`mobile-container ${needsRetry ? 'bg-gradient-to-br from-orange-600 to-red-700' : 'bg-gradient-to-br from-purple-600 to-indigo-700'}`}>
         <div className="flex flex-col items-center justify-center h-full text-white p-6">
           <div className="text-center mb-8">
+            {/* Avatar Display */}
+            {user && (
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                className="text-6xl mb-4"
+              >
+                {getAvatarEmoji(user.avatarCharacter || "default")}
+              </motion.div>
+            )}
+            
             <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
               {needsRetry ? <AlertTriangle className="w-10 h-10" /> : <Trophy className="w-10 h-10" />}
             </div>
             <h1 className="text-3xl font-bold mb-2">
-              {needsRetry ? 'Need More Practice!' : 'Game Complete!'}
+              {needsRetry 
+                ? getEncouragementMessage(userGrade, 'retry')
+                : getEncouragementMessage(userGrade, 'success')
+              }
             </h1>
             <p className="text-lg opacity-90">
               {needsRetry 
@@ -276,10 +327,10 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
               <>
                 <Button
                   onClick={startGame}
-                  className="w-full bg-orange-500 text-white hover:bg-orange-600 font-bold"
+                  className={`w-full bg-orange-500 text-white hover:bg-orange-600 font-bold ${gameStyle.buttonClassName}`}
                   data-testid="button-retry-required"
                 >
-                  Try Again - Practice More!
+                  {theme.gameElements.encouragementTone === 'very-encouraging' ? "Let's Try Again! 🌟" : "Try Again - Practice More!"}
                 </Button>
                 <div className="p-3 bg-white bg-opacity-10 rounded-lg text-center">
                   <p className="text-sm">
@@ -291,15 +342,15 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
               <>
                 <Button
                   onClick={startGame}
-                  className="w-full bg-white text-green-600 hover:bg-gray-100 font-bold"
+                  className={`w-full bg-white text-green-600 hover:bg-gray-100 font-bold ${gameStyle.buttonClassName}`}
                   data-testid="button-play-again"
                 >
-                  Play Again
+                  {theme.gameElements.encouragementTone === 'very-encouraging' ? "Play Again! 🎮" : "Play Again"}
                 </Button>
                 <Button
                   onClick={onBack}
                   variant="outline"
-                  className="w-full border-white text-white hover:bg-white hover:text-green-600"
+                  className={`w-full border-white text-white hover:bg-white hover:text-green-600 ${gameStyle.buttonClassName}`}
                   data-testid="button-back-to-games"
                 >
                   Back to Games
@@ -313,18 +364,36 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
   }
 
   return (
-    <div className="mobile-container bg-gradient-to-br from-green-500 to-teal-600">
+    <div className={`mobile-container bg-gradient-to-br ${gameStyle.primaryGradient}`}>
       <div className="flex flex-col h-full text-white p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <Button
             variant="ghost"
             onClick={onBack}
-            className="text-white hover:bg-white hover:bg-opacity-20"
+            className={`text-white hover:bg-white hover:bg-opacity-20 ${gameStyle.buttonClassName}`}
             data-testid="button-back"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
+          
+          {/* Avatar companion */}
+          {user && (
+            <motion.div
+              animate={{
+                scale: [1, 1.1, 1],
+                rotate: [0, 10, -10, 0]
+              }}
+              transition={{
+                duration: 3.5,
+                repeat: Infinity,
+                repeatType: "reverse"
+              }}
+              className="text-3xl"
+            >
+              {getAvatarEmoji(user.avatarCharacter || "default")}
+            </motion.div>
+          )}
           
           <div className="flex items-center space-x-4 text-sm">
             <div className="flex items-center space-x-1">

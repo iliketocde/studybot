@@ -11,6 +11,7 @@ export const users = pgTable("users", {
   grade: text("grade").notNull(),
   subjects: jsonb("subjects").notNull().default([]),
   avatar: text("avatar"), // URL to avatar image
+  avatarCharacter: varchar("avatar_character", { length: 50 }).default("default"), // Cartoon character ID
   xp: integer("xp").notNull().default(0),
   streak: integer("streak").notNull().default(0),
   coins: integer("coins").notNull().default(0),

@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, Brain, Star, Trophy, AlertTriangle, Zap, Timer, Target, Award } from "lucide-react";
+import { getAvatarEmoji } from "@/components/AvatarSelector";
+import { getThemeForGrade, getEncouragementMessage, getGameStyleForGrade } from "@/utils/gradeThemes";
+import type { User } from "@shared/schema";
 
 interface MemoryCard {
   id: number;
@@ -30,6 +34,17 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
   const [gameStarted, setGameStarted] = useState(false);
   const [gameEnded, setGameEnded] = useState(false);
   const [timeElapsed, setTimeElapsed] = useState(0);
+  
+  // Get user data for avatar and grade-based theming
+  const { data: userData } = useQuery({
+    queryKey: ["/api/auth/me"],
+    retry: false,
+  });
+  
+  const user = userData?.user as User;
+  const userGrade = user ? parseInt(user.grade) || 3 : 3;
+  const gameStyle = getGameStyleForGrade(userGrade);
+  const theme = getThemeForGrade(userGrade);
 
   // Advanced educational pairs for memory matching
   const cardPairs = [
@@ -259,11 +274,26 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
       <div className={`mobile-container ${needsRetry ? 'bg-gradient-to-br from-orange-600 to-red-700' : 'bg-gradient-to-br from-green-500 to-blue-600'}`}>
         <div className="flex flex-col items-center justify-center h-full text-white p-6">
           <div className="text-center mb-8">
+            {/* Avatar Display */}
+            {user && (
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                className="text-6xl mb-4"
+              >
+                {getAvatarEmoji(user.avatarCharacter || "default")}
+              </motion.div>
+            )}
+            
             <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
               {needsRetry ? <AlertTriangle className="w-10 h-10" /> : <Trophy className="w-10 h-10" />}
             </div>
             <h1 className="text-3xl font-bold mb-2">
-              {needsRetry ? 'Need More Practice!' : 'Excellent Memory!'}
+              {needsRetry 
+                ? getEncouragementMessage(userGrade, 'retry')
+                : getEncouragementMessage(userGrade, 'success')
+              }
             </h1>
             <p className="text-lg opacity-90">
               {needsRetry 
@@ -298,10 +328,10 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
               <>
                 <Button
                   onClick={initializeGame}
-                  className="w-full bg-orange-500 text-white hover:bg-orange-600 font-bold"
+                  className={`w-full bg-orange-500 text-white hover:bg-orange-600 font-bold ${gameStyle.buttonClassName}`}
                   data-testid="button-retry-required"
                 >
-                  Try Again - Practice More!
+                  {theme.gameElements.encouragementTone === 'very-encouraging' ? "Let's Try Again! 🌟" : "Try Again - Practice More!"}
                 </Button>
                 <div className="p-3 bg-white bg-opacity-10 rounded-lg text-center">
                   <p className="text-sm">
@@ -313,15 +343,15 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
               <>
                 <Button
                   onClick={initializeGame}
-                  className="w-full bg-white text-purple-600 hover:bg-gray-100 font-bold"
+                  className={`w-full bg-white text-purple-600 hover:bg-gray-100 font-bold ${gameStyle.buttonClassName}`}
                   data-testid="button-play-again"
                 >
-                  Play Again
+                  {theme.gameElements.encouragementTone === 'very-encouraging' ? "Play Again! 🎮" : "Play Again"}
                 </Button>
                 <Button
                   onClick={onBack}
                   variant="outline"
-                  className="w-full border-white text-white hover:bg-white hover:text-purple-600"
+                  className={`w-full border-white text-white hover:bg-white hover:text-purple-600 ${gameStyle.buttonClassName}`}
                   data-testid="button-back-to-games"
                 >
                   Back to Games
@@ -341,18 +371,36 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
   };
 
   return (
-    <div className="mobile-container bg-gradient-to-br from-purple-500 to-pink-600">
+    <div className={`mobile-container bg-gradient-to-br ${gameStyle.primaryGradient}`}>
       <div className="flex flex-col h-full text-white p-4">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <Button
             variant="ghost"
             onClick={onBack}
-            className="text-white hover:bg-white hover:bg-opacity-20"
+            className={`text-white hover:bg-white hover:bg-opacity-20 ${gameStyle.buttonClassName}`}
             data-testid="button-back"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
+          
+          {/* Avatar companion */}
+          {user && (
+            <motion.div
+              animate={{
+                scale: [1, 1.1, 1],
+                rotate: [0, 5, -5, 0]
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                repeatType: "reverse"
+              }}
+              className="text-2xl"
+            >
+              {getAvatarEmoji(user.avatarCharacter || "default")}
+            </motion.div>
+          )}
           
           <div className="flex items-center space-x-4 text-sm">
             <div className="text-center">

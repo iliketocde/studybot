@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -17,6 +18,9 @@ import {
   Award,
   Flame
 } from "lucide-react";
+import { getAvatarEmoji } from "@/components/AvatarSelector";
+import { getThemeForGrade, getEncouragementMessage, getGameStyleForGrade } from "@/utils/gradeThemes";
+import type { User } from "@shared/schema";
 
 interface MathProblem {
   id: number;
@@ -73,6 +77,17 @@ export function AdvancedMathChallenge({ onGameEnd, onBack }: AdvancedMathChallen
     timeBoostUsed: false
   });
   const [showHint, setShowHint] = useState(false);
+  
+  // Get user data for avatar and grade-based theming
+  const { data: userData } = useQuery({
+    queryKey: ["/api/auth/me"],
+    retry: false,
+  });
+  
+  const user = userData?.user as User;
+  const userGrade = user ? parseInt(user.grade) || 6 : 6;
+  const gameStyle = getGameStyleForGrade(userGrade);
+  const theme = getThemeForGrade(userGrade);
 
   // Advanced problem generation with adaptive difficulty
   const generateProblems = useCallback(() => {
@@ -352,18 +367,46 @@ export function AdvancedMathChallenge({ onGameEnd, onBack }: AdvancedMathChallen
 
   if (!gameStarted) {
     return (
-      <div className="mobile-container bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-800">
+      <div className={`mobile-container bg-gradient-to-br ${gameStyle.primaryGradient}`}>
         <div className="flex flex-col items-center justify-center h-full text-white p-6">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className={`absolute top-4 left-4 text-white hover:bg-white hover:bg-opacity-20 ${gameStyle.buttonClassName}`}
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          
           <motion.div
             className="text-center mb-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
+            {/* Avatar Display */}
+            {user && (
+              <motion.div
+                initial={{ scale: 0, y: -50 }}
+                animate={{ scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                className="text-6xl mb-4"
+              >
+                {getAvatarEmoji(user.avatarCharacter || "default")}
+              </motion.div>
+            )}
+            
             <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
               <Brain className="w-10 h-10" />
             </div>
-            <h1 className="text-3xl font-bold mb-2">Advanced Math Challenge</h1>
-            <p className="text-lg opacity-90">Adaptive AI-powered math problems</p>
+            <h1 className={`text-3xl font-bold mb-2 ${gameStyle.textClassName}`}>
+              {theme.gameElements.gameTitles.advancedMathChallenge}
+            </h1>
+            <p className="text-lg opacity-90">
+              {theme.gameElements.encouragementTone === 'very-encouraging' 
+                ? "Let's solve some amazing math problems together! 🧮✨" 
+                : "Adaptive AI-powered math problems"
+              }
+            </p>
           </motion.div>
 
           <motion.div
@@ -391,11 +434,11 @@ export function AdvancedMathChallenge({ onGameEnd, onBack }: AdvancedMathChallen
             <Button
               onClick={startGame}
               size="lg"
-              className="bg-white text-blue-600 hover:bg-gray-100 font-bold px-8 py-3"
+              className={`bg-white text-blue-600 hover:bg-gray-100 font-bold px-8 py-3 ${gameStyle.buttonClassName}`}
               data-testid="button-start-advanced-math"
             >
               <Zap className="w-5 h-5 mr-2" />
-              Start Challenge
+              {theme.gameElements.encouragementTone === 'very-encouraging' ? "Let's Start! 🚀" : "Start Challenge"}
             </Button>
           </motion.div>
         </div>
@@ -416,11 +459,26 @@ export function AdvancedMathChallenge({ onGameEnd, onBack }: AdvancedMathChallen
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
           >
+            {/* Avatar Display */}
+            {user && (
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 200, damping: 15 }}
+                className="text-6xl mb-4"
+              >
+                {getAvatarEmoji(user.avatarCharacter || "default")}
+              </motion.div>
+            )}
+            
             <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
               {needsRetry ? <AlertTriangle className="w-10 h-10" /> : <Trophy className="w-10 h-10" />}
             </div>
             <h1 className="text-3xl font-bold mb-2">
-              {needsRetry ? 'Keep Practicing!' : `${performanceLevel} Performance!`}
+              {needsRetry 
+                ? getEncouragementMessage(userGrade, 'retry')
+                : getEncouragementMessage(userGrade, 'success')
+              }
             </h1>
             <p className="text-lg opacity-90">
               {needsRetry 
@@ -517,7 +575,7 @@ export function AdvancedMathChallenge({ onGameEnd, onBack }: AdvancedMathChallen
   const timeProgress = (timeRemaining / currentProb.timeLimit) * 100;
 
   return (
-    <div className="mobile-container bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-700">
+    <div className={`mobile-container bg-gradient-to-br ${gameStyle.primaryGradient}`}>
       <div className="flex flex-col h-full text-white">
         {/* Advanced Header with Real-time Stats */}
         <div className="p-4 bg-black bg-opacity-20 backdrop-blur-md">
@@ -525,11 +583,29 @@ export function AdvancedMathChallenge({ onGameEnd, onBack }: AdvancedMathChallen
             <Button
               variant="ghost"
               onClick={onBack}
-              className="text-white hover:bg-white hover:bg-opacity-20"
+              className={`text-white hover:bg-white hover:bg-opacity-20 ${gameStyle.buttonClassName}`}
               data-testid="button-back"
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
+            
+            {/* Avatar companion */}
+            {user && (
+              <motion.div
+                animate={{
+                  scale: [1, 1.1, 1],
+                  rotate: [0, 5, -5, 0]
+                }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  repeatType: "reverse"
+                }}
+                className="text-2xl"
+              >
+                {getAvatarEmoji(user.avatarCharacter || "default")}
+              </motion.div>
+            )}
             
             <div className="flex items-center space-x-4">
               <Badge variant="outline" className="border-white text-white">

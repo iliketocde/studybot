@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { ThemeCustomizer } from "@/components/theme-customizer";
+import { AvatarSelector, getAvatarEmoji } from "@/components/AvatarSelector";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,8 +14,9 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { getThemeForGrade, getEncouragementMessage } from "@/utils/gradeThemes";
 import { User, Subject } from "@shared/schema";
-import { Camera, User as UserIcon, Settings, Trophy, Star, BookOpen, LogOut } from "lucide-react";
+import { Camera, User as UserIcon, Settings, Trophy, Star, BookOpen, LogOut, Sparkles } from "lucide-react";
 
 export default function Profile() {
   const [, navigate] = useLocation();
@@ -25,6 +27,7 @@ export default function Profile() {
     grade: "",
     subjects: [] as string[],
     darkMode: false,
+    avatarCharacter: "default",
   });
 
   // Get user data
@@ -62,6 +65,7 @@ export default function Profile() {
         grade: user.grade,
         subjects: Array.isArray(user.subjects) ? user.subjects : [],
         darkMode: user.darkMode,
+        avatarCharacter: user.avatarCharacter || "default",
       });
     }
   }, [user]);
@@ -139,6 +143,11 @@ export default function Profile() {
     }));
   };
 
+  const handleAvatarCharacterSelect = (avatarId: string) => {
+    setFormData(prev => ({ ...prev, avatarCharacter: avatarId }));
+    updateProfileMutation.mutate({ ...formData, avatarCharacter: avatarId });
+  };
+
   const handleLogout = async () => {
     try {
       await apiRequest("POST", "/api/auth/logout", {});
@@ -206,7 +215,9 @@ export default function Profile() {
                   {user.avatar ? (
                     <img src={user.avatar} alt="Avatar" className="w-full h-full object-cover" />
                   ) : (
-                    <UserIcon className="w-12 h-12 text-white" />
+                    <div className="text-4xl">
+                      {getAvatarEmoji(user.avatarCharacter || "default")}
+                    </div>
                   )}
                 </div>
                 <ObjectUploader
@@ -218,6 +229,21 @@ export default function Profile() {
                 >
                   <Camera className="w-4 h-4" />
                 </ObjectUploader>
+              </div>
+              
+              {/* Avatar Character Selector */}
+              <div className="w-full">
+                <AvatarSelector
+                  currentAvatar={user.avatarCharacter || "default"}
+                  userGrade={parseInt(user.grade) || 3}
+                  onAvatarSelect={handleAvatarCharacterSelect}
+                  trigger={
+                    <Button variant="outline" size="sm" className="w-full">
+                      <Sparkles className="w-4 h-4 mr-2" />
+                      Choose Learning Buddy
+                    </Button>
+                  }
+                />
               </div>
               
               <div className="text-center">

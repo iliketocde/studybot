@@ -416,8 +416,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(401).json({ message: "Not authenticated" });
     }
     try {
-      const { name, grade, subjects, darkMode } = req.body;
-      await storage.updateUser(userId, { name, grade, subjects, darkMode });
+      const { name, grade, subjects, darkMode, avatarCharacter } = req.body;
+      await storage.updateUser(userId, { name, grade, subjects, darkMode, avatarCharacter });
       res.json({ message: "Profile updated successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to update profile" });
