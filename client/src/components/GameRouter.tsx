@@ -8,7 +8,7 @@ import { AdvancedMathChallenge } from "./games/AdvancedMathChallenge";
 import { PhysicsSimulator } from "./games/PhysicsSimulator";
 import { AIWordBuilder } from "./games/AIWordBuilder";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface GameRouterProps {
   gameId: string | null;
@@ -21,35 +21,46 @@ export function GameRouter({ gameId, onBack, currentStreak = 5 }: GameRouterProp
 
   const handleGameEnd = async (score: number, xpEarned: number, streakSaved?: boolean) => {
     try {
-      // Submit game results to backend
-      await apiRequest('POST', '/api/games/result', {
-        gameId,
-        score,
-        xpEarned,
-        streakSaved: streakSaved !== undefined ? streakSaved : null
+      // Create a study session to record the game completion and award XP
+      await apiRequest('POST', '/api/study-sessions', {
+        duration: 5, // Default game duration in minutes
+        xpGained: xpEarned,
+        coinsEarned: Math.floor(xpEarned / 10), // Convert some XP to coins
+        sessionType: 'game',
+        lessonsCompleted: 0,
+        streakMaintained: streakSaved !== false
       });
 
-      // Show success toast
+      // Invalidate user auth cache to refresh XP display
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/study-sessions"] });
+
+      // Show success toast with XP celebration
       toast({
-        title: "Game Complete!",
-        description: `You earned ${score} points and ${xpEarned} XP!`,
+        title: "Game Complete! 🎉",
+        description: `You earned ${score} points and ${xpEarned} XP! Keep learning to level up!`,
       });
 
       // Special message for streak saver
       if (streakSaved !== undefined) {
         setTimeout(() => {
           toast({
-            title: streakSaved ? "Streak Saved!" : "Streak Lost",
+            title: streakSaved ? "Streak Saved! 🔥" : "Streak Lost 💔",
             description: streakSaved 
-              ? "Your learning streak continues!" 
+              ? "Your learning streak continues! Amazing work!" 
               : "Start a new streak tomorrow!",
             variant: streakSaved ? "default" : "destructive",
           });
         }, 1000);
       }
 
+      // Navigate back after delay
+      setTimeout(() => {
+        onBack();
+      }, 2500);
+
     } catch (error) {
-      console.error('Failed to submit game results:', error);
+      console.error('Failed to save game result:', error);
       toast({
         title: "Game Complete!",
         description: `You earned ${score} points and ${xpEarned} XP!`,

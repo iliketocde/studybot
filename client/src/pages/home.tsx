@@ -5,6 +5,8 @@ import { ArrowRight, BookOpen, Brain, Trophy, Zap, Users, Star } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { BottomNavigation } from "@/components/bottom-navigation";
+import { XPProgressBar } from "@/components/XPProgressBar";
+import { User } from "@shared/schema";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -16,7 +18,8 @@ export default function Home() {
     retry: false,
   });
 
-  const isAuthenticated = authData && typeof authData === 'object' && authData !== null && 'user' in authData ? authData.user : null;
+  const user = authData && typeof authData === 'object' && authData !== null && 'user' in authData ? authData.user as User : null;
+  const isAuthenticated = !!user;
 
   const handleGetStarted = () => {
     if (isAuthenticated) {
@@ -84,9 +87,27 @@ export default function Home() {
             <p className="text-lg opacity-90">Learn • Play • Grow</p>
           </div>
           
-          <p className="text-lg mb-8 opacity-95 leading-relaxed">
-            Transform your learning journey with AI-powered tutoring, interactive games, and personalized study paths
-          </p>
+          {isAuthenticated && user ? (
+            <div className="mb-8 space-y-4">
+              <p className="text-lg opacity-95">
+                Welcome back, {user.name}! Ready to continue your learning adventure?
+              </p>
+              
+              {/* XP Progress Bar for authenticated users */}
+              <div className="bg-white bg-opacity-10 backdrop-blur-md rounded-xl p-4 max-w-md mx-auto">
+                <XPProgressBar 
+                  currentXP={user.xp || 0} 
+                  size="md"
+                  showTitle={true}
+                  showProgress={true}
+                />
+              </div>
+            </div>
+          ) : (
+            <p className="text-lg mb-8 opacity-95 leading-relaxed">
+              Transform your learning journey with AI-powered tutoring, interactive games, and personalized study paths
+            </p>
+          )}
 
           <Button
             onClick={handleGetStarted}
