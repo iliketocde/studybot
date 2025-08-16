@@ -1,4 +1,5 @@
 import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
 import { Home, Book, Gamepad2, User, BookOpen } from "lucide-react";
 
 interface BottomNavigationProps {
@@ -7,6 +8,28 @@ interface BottomNavigationProps {
 
 export function BottomNavigation({ className }: BottomNavigationProps) {
   const [location, navigate] = useLocation();
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const controlNavbar = () => {
+      const currentScrollY = window.scrollY;
+      
+      // Show navbar when scrolling up or at the top
+      if (currentScrollY < lastScrollY || currentScrollY < 50) {
+        setIsVisible(true);
+      }
+      // Hide navbar when scrolling down (but not too close to top)
+      else if (currentScrollY > lastScrollY && currentScrollY > 50) {
+        setIsVisible(false);
+      }
+      
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', controlNavbar);
+    return () => window.removeEventListener('scroll', controlNavbar);
+  }, [lastScrollY]);
 
   const tabs = [
     { id: "dashboard", label: "Home", icon: Home, path: "/dashboard" },
@@ -17,7 +40,12 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
   ];
 
   return (
-    <div className={`fixed-bottom-nav border-t border-gray-200 dark:border-gray-700 safe-area-bottom ${className || ''}`} style={{ backgroundColor: 'hsl(var(--card))' }}>
+    <div 
+      className={`fixed-bottom-nav border-t border-gray-200 dark:border-gray-700 safe-area-bottom transition-transform duration-300 ${
+        isVisible ? 'translate-y-0' : 'translate-y-full'
+      } ${className || ''}`} 
+      style={{ backgroundColor: 'hsl(var(--card))' }}
+    >
       <div className="w-full max-w-md mx-auto">
         <div className="px-4 py-3 pb-safe">
           <div className="flex justify-around items-center">

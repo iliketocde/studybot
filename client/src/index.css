@@ -250,6 +250,7 @@
 
 .page-content {
   padding: 20px;
+  padding-bottom: 100px; /* Extra padding for bottom navigation */
   min-height: calc(100vh - 44px - 80px);
   overflow-y: auto;
   position: relative;
