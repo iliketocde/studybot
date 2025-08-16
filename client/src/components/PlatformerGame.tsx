@@ -36,12 +36,12 @@ interface GameLevel {
   name: string;
   platforms: Platform[];
   collectibles: Collectible[];
-  question: {
+  questions: {
     text: string;
     options: string[];
     correct: number;
     explanation: string;
-  };
+  }[];
   goal: { x: number; y: number; width: number; height: number };
 }
 
@@ -60,12 +60,32 @@ const GAME_LEVELS: GameLevel[] = [
       { x: 370, y: 230, collected: false, emoji: "💎" },
       { x: 520, y: 170, collected: false, emoji: "🏆" },
     ],
-    question: {
-      text: "What is 15 + 23?",
-      options: ["35", "38", "41", "33"],
-      correct: 1,
-      explanation: "15 + 23 = 38. You can break it down: 15 + 20 = 35, then 35 + 3 = 38!"
-    },
+    questions: [
+      {
+        text: "What is 15 + 23?",
+        options: ["35", "38", "41", "33"],
+        correct: 1,
+        explanation: "15 + 23 = 38. You can break it down: 15 + 20 = 35, then 35 + 3 = 38!"
+      },
+      {
+        text: "What is 12 + 17?",
+        options: ["28", "29", "30", "31"],
+        correct: 1,
+        explanation: "12 + 17 = 29. You can add: 12 + 10 = 22, then 22 + 7 = 29!"
+      },
+      {
+        text: "What is 8 + 14?",
+        options: ["20", "21", "22", "23"],
+        correct: 2,
+        explanation: "8 + 14 = 22. You can add: 8 + 10 = 18, then 18 + 4 = 22!"
+      },
+      {
+        text: "What is 25 + 16?",
+        options: ["39", "40", "41", "42"],
+        correct: 2,
+        explanation: "25 + 16 = 41. You can add: 25 + 15 = 40, then 40 + 1 = 41!"
+      }
+    ],
     goal: { x: 580, y: 160, width: 40, height: 40 }
   },
   {
@@ -83,12 +103,32 @@ const GAME_LEVELS: GameLevel[] = [
       { x: 340, y: 250, collected: false, emoji: "🎯" },
       { x: 640, y: 130, collected: false, emoji: "🎪" },
     ],
-    question: {
-      text: "What is 84 - 29?",
-      options: ["55", "65", "57", "63"],
-      correct: 0,
-      explanation: "84 - 29 = 55. One way: 84 - 30 = 54, then 54 + 1 = 55!"
-    },
+    questions: [
+      {
+        text: "What is 84 - 29?",
+        options: ["55", "65", "57", "63"],
+        correct: 0,
+        explanation: "84 - 29 = 55. One way: 84 - 30 = 54, then 54 + 1 = 55!"
+      },
+      {
+        text: "What is 73 - 28?",
+        options: ["44", "45", "46", "47"],
+        correct: 1,
+        explanation: "73 - 28 = 45. You can subtract: 73 - 30 = 43, then 43 + 2 = 45!"
+      },
+      {
+        text: "What is 92 - 37?",
+        options: ["54", "55", "56", "57"],
+        correct: 1,
+        explanation: "92 - 37 = 55. You can subtract: 92 - 40 = 52, then 52 + 3 = 55!"
+      },
+      {
+        text: "What is 65 - 19?",
+        options: ["45", "46", "47", "48"],
+        correct: 1,
+        explanation: "65 - 19 = 46. You can subtract: 65 - 20 = 45, then 45 + 1 = 46!"
+      }
+    ],
     goal: { x: 650, y: 120, width: 40, height: 40 }
   }
 ];
@@ -103,6 +143,7 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   const [player, setPlayer] = useState<Player>({
     x: 50,
@@ -316,7 +357,8 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
 
   const handleAnswerSelect = (answerIndex: number) => {
     setSelectedAnswer(answerIndex);
-    const correct = answerIndex === level.question.correct;
+    const currentQuestion = level.questions[currentQuestionIndex];
+    const correct = answerIndex === currentQuestion.correct;
     setIsCorrect(correct);
     
     if (correct) {
@@ -325,20 +367,36 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
   };
 
   const handleNextLevel = () => {
-    if (currentLevel < GAME_LEVELS.length - 1) {
-      setCurrentLevel(prev => prev + 1);
-      setShowQuestion(false);
+    if (isCorrect) {
+      // Only progress if answer is correct
+      if (currentLevel < GAME_LEVELS.length - 1) {
+        setCurrentLevel(prev => prev + 1);
+        setCurrentQuestionIndex(0); // Reset question index for new level
+        setShowQuestion(false);
+        setSelectedAnswer(null);
+        setIsCorrect(null);
+        setGameState('playing');
+      } else {
+        setGameState('completed');
+        onComplete?.(score);
+      }
+    } else {
+      // Show next question if answer is incorrect
+      const nextQuestionIndex = currentQuestionIndex + 1;
+      if (nextQuestionIndex < level.questions.length) {
+        setCurrentQuestionIndex(nextQuestionIndex);
+      } else {
+        // If no more questions, cycle back to the first one
+        setCurrentQuestionIndex(0);
+      }
       setSelectedAnswer(null);
       setIsCorrect(null);
-      setGameState('playing');
-    } else {
-      setGameState('completed');
-      onComplete?.(score);
     }
   };
 
   const resetGame = () => {
     setCurrentLevel(0);
+    setCurrentQuestionIndex(0);
     setScore(0);
     setLives(3);
     setGameState('playing');
@@ -435,9 +493,12 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <h3 className="text-lg font-semibold">{level.question.text}</h3>
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold">{level.questions[currentQuestionIndex].text}</h3>
+              <Badge variant="outline">Question {currentQuestionIndex + 1} of {level.questions.length}</Badge>
+            </div>
             <div className="grid grid-cols-2 gap-3">
-              {level.question.options.map((option, index) => (
+              {level.questions[currentQuestionIndex].options.map((option, index) => (
                 <Button
                   key={index}
                   variant={selectedAnswer === index ? (isCorrect ? "default" : "destructive") : "outline"}
@@ -453,14 +514,17 @@ export function PlatformerGame({ subject = "Math", onComplete }: { subject?: str
             {selectedAnswer !== null && (
               <div className={`p-4 rounded-lg ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
                 <p className={`font-semibold ${isCorrect ? 'text-green-800' : 'text-red-800'}`}>
-                  {isCorrect ? '🎉 Correct!' : '❌ Not quite right!'}
+                  {isCorrect ? '🎉 Correct!' : '❌ Not quite right! Try again!'}
                 </p>
-                <p className="text-sm mt-2">{level.question.explanation}</p>
+                <p className="text-sm mt-2">{level.questions[currentQuestionIndex].explanation}</p>
                 <Button
                   onClick={handleNextLevel}
                   className="mt-4 bg-gradient-to-r from-purple-500 to-purple-600"
                 >
-                  {currentLevel < GAME_LEVELS.length - 1 ? 'Next Level' : 'Complete Game'}
+                  {isCorrect 
+                    ? (currentLevel < GAME_LEVELS.length - 1 ? 'Next Level' : 'Complete Game')
+                    : 'Try Another Question'
+                  }
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
