@@ -761,6 +761,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Placement test submission route
+  app.post("/api/placement-test/submit", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    try {
+      const { subject, questions, answers, score, totalQuestions, suggestedLevel } = req.body;
+      
+      // Calculate XP reward based on performance
+      const baseXP = 50;
+      const bonusXP = Math.floor((score / totalQuestions) * 100);
+      const xpEarned = baseXP + bonusXP;
+      
+      // Find the subject ID
+      const subjects = await storage.getAllSubjects();
+      const subjectData = subjects.find(s => s.name === subject);
+      if (!subjectData) {
+        return res.status(400).json({ message: "Invalid subject" });
+      }
+
+      // Save placement test result
+      const placementTest = await storage.createPlacementTest({
+        userId,
+        subjectId: subjectData.id,
+        questions,
+        answers,
+        score,
+        totalQuestions,
+        suggestedLevel,
+      });
+
+      // Update user progress for this subject
+      let userProgress = await storage.getUserProgress(userId, subjectData.id);
+      if (!userProgress) {
+        // Create new progress record
+        userProgress = await storage.createUserProgress({
+          userId,
+          subjectId: subjectData.id,
+          level: 1,
+          progress: 0,
+          xp: xpEarned,
+          completedTopics: [],
+          completedLessons: [],
+          dailyLessonsCompleted: 0,
+          placementTestCompleted: true,
+          suggestedLevel,
+        });
+      } else {
+        // Update existing progress
+        await storage.updateUserProgress(userProgress.id, {
+          placementTestCompleted: true,
+          suggestedLevel,
+          xp: userProgress.xp + xpEarned,
+        });
+      }
+
+      res.json({
+        score,
+        totalQuestions,
+        suggestedLevel,
+        xpEarned,
+        placementTest,
+      });
+    } catch (error) {
+      console.error("Error submitting placement test:", error);
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

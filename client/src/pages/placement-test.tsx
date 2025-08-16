@@ -19,7 +19,7 @@ interface PlacementQuestion {
 }
 
 interface PlacementTestProps {
-  subject: string;
+  subjectName?: string;
 }
 
 const placementQuestions = {
@@ -150,7 +150,7 @@ const placementQuestions = {
   ]
 };
 
-export default function PlacementTest() {
+export default function PlacementTest({ subjectName }: PlacementTestProps = {}) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -160,27 +160,22 @@ export default function PlacementTest() {
   const [testComplete, setTestComplete] = useState(false);
   const [testResults, setTestResults] = useState<any>(null);
 
-  // Get subject from URL parameter
-  const subject = window.location.pathname.split('/')[2] || 'Math';
+  // Get subject from props or URL parameter
+  const urlParts = window.location.pathname.split('/');
+  const subject = subjectName || decodeURIComponent(urlParts[2]) || 'Math';
   const questions = placementQuestions[subject as keyof typeof placementQuestions] || placementQuestions.Math;
 
   const submitTestMutation = useMutation({
     mutationFn: async (testData: any) => {
-      const response = await fetch('/api/placement-test/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(testData),
-      });
-      if (!response.ok) throw new Error('Failed to submit test');
-      return response.json();
+      return await apiRequest('POST', '/api/placement-test/submit', testData);
     },
     onSuccess: (data) => {
       setTestResults(data);
       setTestComplete(true);
       setShowCelebration(true);
       toast({
-        title: "Test Complete!",
-        description: `Your suggested level: ${data.suggestedLevel}`,
+        title: "Test Complete! 🎉",
+        description: `Your suggested level: ${data.suggestedLevel}. You earned ${data.xpEarned} XP!`,
       });
     },
     onError: (error) => {
@@ -235,6 +230,7 @@ export default function PlacementTest() {
       <div className="mobile-container">
         {showCelebration && (
           <ConfettiCelebration
+            show={showCelebration}
             onComplete={() => setShowCelebration(false)}
           />
         )}
@@ -284,11 +280,11 @@ export default function PlacementTest() {
 
               <div className="grid grid-cols-2 gap-4 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-green-600">+50</div>
+                  <div className="text-2xl font-bold text-green-600">+{testResults.xpEarned}</div>
                   <p className="text-sm text-gray-600 dark:text-gray-400">XP Earned</p>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-yellow-600">+10</div>
+                  <div className="text-2xl font-bold text-yellow-600">+{Math.floor(testResults.xpEarned / 5)}</div>
                   <p className="text-sm text-gray-600 dark:text-gray-400">Coins Earned</p>
                 </div>
               </div>

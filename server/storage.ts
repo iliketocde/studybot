@@ -5,13 +5,14 @@ import {
   type Game, 
   type StudySession, type InsertStudySession, 
   type AiConversation, type InsertAiConversation,
+  type PlacementTest, type InsertPlacementTest,
   type FamilyAccount,
   type School,
   type Class,
   type ClassEnrollment,
   type LiveGame,
   type LiveGameParticipant,
-  users, subjects, userProgress, games, studySessions, aiConversations,
+  users, subjects, userProgress, games, studySessions, aiConversations, placementTests,
   familyAccounts, schools, classes, classEnrollments, liveGames, liveGameParticipants
 } from "@shared/schema";
 import { db } from "./db";
@@ -29,14 +30,20 @@ export interface IStorage {
   
   // Subject methods
   getSubjects(): Promise<Subject[]>;
+  getAllSubjects(): Promise<Subject[]>;
   getSubjectsByGrade(grade: string): Promise<Subject[]>;
   getSubject(id: string): Promise<Subject | undefined>;
   
   // User Progress methods
   getUserProgress(userId: string): Promise<UserProgress[]>;
+  getUserProgress(userId: string, subjectId: string): Promise<UserProgress | undefined>;
   getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress | undefined>;
   createUserProgress(progress: InsertUserProgress): Promise<UserProgress>;
   updateUserProgress(id: string, updates: Partial<UserProgress>): Promise<UserProgress | undefined>;
+  
+  // Placement Test methods
+  createPlacementTest(test: InsertPlacementTest): Promise<PlacementTest>;
+  getPlacementTest(userId: string, subjectId: string): Promise<PlacementTest | undefined>;
   
   // Game methods
   getGames(): Promise<Game[]>;
@@ -199,6 +206,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(subjects);
   }
 
+  async getAllSubjects(): Promise<Subject[]> {
+    return await db.select().from(subjects);
+  }
+
   async getSubjectsByGrade(grade: string): Promise<Subject[]> {
     return await db.select().from(subjects).where(eq(subjects.grade, grade));
   }
@@ -209,7 +220,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   // User Progress methods
-  async getUserProgress(userId: string): Promise<UserProgress[]> {
+  async getUserProgress(userId: string): Promise<UserProgress[]>;
+  async getUserProgress(userId: string, subjectId: string): Promise<UserProgress | undefined>;
+  async getUserProgress(userId: string, subjectId?: string): Promise<UserProgress[] | UserProgress | undefined> {
+    if (subjectId) {
+      const [progress] = await db.select().from(userProgress).where(
+        and(eq(userProgress.userId, userId), eq(userProgress.subjectId, subjectId))
+      );
+      return progress;
+    }
     return await db.select().from(userProgress).where(eq(userProgress.userId, userId));
   }
 
@@ -488,6 +507,19 @@ export class DatabaseStorage implements IStorage {
     return await db.select()
       .from(liveGameParticipants)
       .where(eq(liveGameParticipants.liveGameId, liveGameId));
+  }
+
+  // Placement Test methods
+  async createPlacementTest(test: InsertPlacementTest): Promise<PlacementTest> {
+    const [result] = await db.insert(placementTests).values(test).returning();
+    return result;
+  }
+
+  async getPlacementTest(userId: string, subjectId: string): Promise<PlacementTest | undefined> {
+    const [test] = await db.select().from(placementTests).where(
+      and(eq(placementTests.userId, userId), eq(placementTests.subjectId, subjectId))
+    );
+    return test;
   }
 }
 
