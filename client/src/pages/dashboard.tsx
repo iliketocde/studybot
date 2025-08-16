@@ -6,11 +6,13 @@ import { SubjectCard } from "@/components/subject-card";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { User, UserProgress, Subject } from "@/lib/types";
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   // Fetch user data
   const { data: userData, isLoading: userLoading } = useQuery<{ user: User }>({
@@ -196,15 +198,27 @@ export default function Dashboard() {
                 <i className="fas fa-gamepad text-2xl text-green-500" />
                 <div className="text-sm font-medium">Games</div>
               </Button>
-              <Button
-                variant="ghost"
-                className="mobile-card-interactive flex-col element-spacing h-auto py-4"
-                onClick={() => handleQuickAction('focus')}
-                data-testid="button-focus"
-              >
-                <i className="fas fa-clock text-2xl text-pink-500" />
-                <div className="text-sm font-medium">Focus</div>
-              </Button>
+              {(user as any)?.userRole === 'teacher' ? (
+                <Button
+                  variant="ghost"
+                  className="mobile-card-interactive flex-col element-spacing h-auto py-4"
+                  onClick={() => navigate('/teacher')}
+                  data-testid="button-teacher-dashboard"
+                >
+                  <i className="fas fa-chalkboard-teacher text-2xl text-purple-500" />
+                  <div className="text-sm font-medium">My Classes</div>
+                </Button>
+              ) : (
+                <Button
+                  variant="ghost"
+                  className="mobile-card-interactive flex-col element-spacing h-auto py-4"
+                  onClick={() => navigate('/live-games')}
+                  data-testid="button-live-games"
+                >
+                  <i className="fas fa-bolt text-2xl text-yellow-500" />
+                  <div className="text-sm font-medium">Live Games</div>
+                </Button>
+              )}
             </div>
           </div>
 
