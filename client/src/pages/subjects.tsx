@@ -129,14 +129,38 @@ export default function Subjects() {
                   </div>
 
                   {/* Level Badge */}
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary" className="text-xs mb-2">
                     Level {subjectProgress?.level || 1}
                   </Badge>
 
                   {/* XP Display */}
-                  <div className="flex items-center justify-center mt-2 text-xs text-purple-600">
+                  <div className="flex items-center justify-center mb-3 text-xs text-purple-600">
                     <Trophy className="w-3 h-3 mr-1" />
                     {subjectProgress?.xp || 0} XP
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="grid grid-cols-2 gap-1">
+                    <Button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/subjects/${encodeURIComponent(subject.name)}/lessons`);
+                      }}
+                      className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-xs py-1"
+                      size="sm"
+                    >
+                      📚 Lessons
+                    </Button>
+                    <Button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/subjects/${encodeURIComponent(subject.name)}/games`);
+                      }}
+                      className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white text-xs py-1"
+                      size="sm"
+                    >
+                      🎮 Games
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

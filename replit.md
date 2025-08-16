@@ -57,6 +57,16 @@ Preferred communication style: Simple, everyday language.
 - **Progress Tracking**: Individual lesson completion and subject-level progress
 - **Exercise System**: Multiple-choice questions with explanations and immediate feedback
 - **Difficulty Progression**: Beginner to advanced lessons with unlock requirements
+- **Celebration System**: Confetti animations and encouraging feedback for correct answers
+- **Themed Content**: Adventure, Detective, and Superhero themes to make learning engaging
+
+### Subject-Specific Games
+- **Math Games**: Lightning Calculator, Equation Builder, Pattern Detective
+- **Science Games**: Element Memory Match, Virtual Lab Experiment, Space Explorer
+- **English Games**: Word Building Champion, Grammar Detective, Story Adventure
+- **Game Types**: Speed challenges, puzzles, memory games, and interactive quizzes
+- **Real-time Scoring**: Timer-based challenges with immediate feedback and celebrations
+- **Difficulty Levels**: Easy, medium, and hard difficulty options with appropriate XP rewards
 
 ## External Dependencies
 
