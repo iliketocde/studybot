@@ -210,7 +210,7 @@ export default function Dashboard() {
           {/* Quick Actions */}
           <div>
             <h2 className="text-lg font-bold mb-4 text-primary-contrast">Quick Actions</h2>
-            <div className="mobile-grid-3">
+            <div className="grid grid-cols-2 gap-4 mb-4">
               <Button
                 variant="ghost"
                 className="mobile-card-interactive flex-col element-spacing h-auto py-4"
@@ -228,6 +228,15 @@ export default function Dashboard() {
               >
                 <i className="fas fa-gamepad text-2xl text-green-500" />
                 <div className="text-sm font-medium">Games</div>
+              </Button>
+              <Button
+                variant="ghost"
+                className="mobile-card-interactive flex-col element-spacing h-auto py-4"
+                onClick={() => navigate('/study-mode')}
+                data-testid="button-study-mode"
+              >
+                <i className="fas fa-graduation-cap text-2xl text-blue-500" />
+                <div className="text-sm font-medium">Study Mode</div>
               </Button>
               {(user as any)?.userRole === 'teacher' ? (
                 <Button

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Camera, Eye, Trophy, Lightbulb } from "lucide-react";
+import { ArrowLeft, Camera, Eye, Trophy, Lightbulb, AlertTriangle } from "lucide-react";
 
 interface Picture {
   id: number;
@@ -229,16 +229,25 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
   if (gameEnded) {
     const finalScore = score;
     const xpEarned = Math.round(finalScore * 1.4);
+    const maxPossibleScore = currentLevel === 'easy' ? 300 : currentLevel === 'medium' ? 600 : 900;
+    const scorePercentage = (finalScore / maxPossibleScore) * 100;
+    const needsRetry = scorePercentage < 50;
     
     return (
-      <div className="mobile-container bg-gradient-to-br from-purple-600 to-indigo-700">
+      <div className={`mobile-container ${needsRetry ? 'bg-gradient-to-br from-orange-600 to-red-700' : 'bg-gradient-to-br from-purple-600 to-indigo-700'}`}>
         <div className="flex flex-col items-center justify-center h-full text-white p-6">
           <div className="text-center mb-8">
             <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Trophy className="w-10 h-10" />
+              {needsRetry ? <AlertTriangle className="w-10 h-10" /> : <Trophy className="w-10 h-10" />}
             </div>
-            <h1 className="text-3xl font-bold mb-2">Game Complete!</h1>
-            <p className="text-lg opacity-90">Great guessing skills!</p>
+            <h1 className="text-3xl font-bold mb-2">
+              {needsRetry ? 'Need More Practice!' : 'Game Complete!'}
+            </h1>
+            <p className="text-lg opacity-90">
+              {needsRetry 
+                ? `You scored ${Math.round(scorePercentage)}%. You need 50% or higher to pass!` 
+                : 'Great guessing skills!'}
+            </p>
           </div>
 
           <div className="bg-white bg-opacity-10 rounded-xl p-6 mb-8 w-full max-w-sm text-center">
@@ -263,21 +272,40 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
           </div>
 
           <div className="space-y-3 w-full max-w-sm">
-            <Button
-              onClick={startGame}
-              className="w-full bg-white text-green-600 hover:bg-gray-100 font-bold"
-              data-testid="button-play-again"
-            >
-              Play Again
-            </Button>
-            <Button
-              onClick={onBack}
-              variant="outline"
-              className="w-full border-white text-white hover:bg-white hover:text-green-600"
-              data-testid="button-back-to-games"
-            >
-              Back to Games
-            </Button>
+            {needsRetry ? (
+              <>
+                <Button
+                  onClick={startGame}
+                  className="w-full bg-orange-500 text-white hover:bg-orange-600 font-bold"
+                  data-testid="button-retry-required"
+                >
+                  Try Again - Practice More!
+                </Button>
+                <div className="p-3 bg-white bg-opacity-10 rounded-lg text-center">
+                  <p className="text-sm">
+                    You need to score at least 50% to pass. Keep practicing to improve your skills!
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <Button
+                  onClick={startGame}
+                  className="w-full bg-white text-green-600 hover:bg-gray-100 font-bold"
+                  data-testid="button-play-again"
+                >
+                  Play Again
+                </Button>
+                <Button
+                  onClick={onBack}
+                  variant="outline"
+                  className="w-full border-white text-white hover:bg-white hover:text-green-600"
+                  data-testid="button-back-to-games"
+                >
+                  Back to Games
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>

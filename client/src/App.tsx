@@ -22,6 +22,7 @@ import SubjectGames from "@/pages/subject-games";
 import PlacementTest from "@/pages/placement-test";
 import Books from "@/pages/books";
 import BookReader from "@/pages/book-reader";
+import StudyMode from "@/pages/study-mode";
 import NotFound from "@/pages/not-found";
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -123,6 +124,11 @@ function Router() {
             <BookReader bookId={params.bookId} />
           </AuthGuard>
         )}
+      </Route>
+      <Route path="/study-mode">
+        <AuthGuard>
+          <StudyMode />
+        </AuthGuard>
       </Route>
       {/* Fallback to 404 */}
       <Route component={NotFound} />
