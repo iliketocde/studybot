@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -35,6 +36,9 @@ export default function BookReader({ bookId }: BookReaderProps) {
   const [isReading, setIsReading] = useState(false);
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [totalReadingTime, setTotalReadingTime] = useState(0);
+  const [animationStep, setAnimationStep] = useState(0);
+  const [showCharacters, setShowCharacters] = useState(false);
+  const [currentScene, setCurrentScene] = useState('intro');
 
   const book = books.find(b => b.id === bookId);
 
@@ -107,14 +111,80 @@ export default function BookReader({ bookId }: BookReaderProps) {
   const nextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage(prev => prev + 1);
+      setAnimationStep(0);
+      setShowCharacters(false);
+      // Trigger new scene animation after a delay
+      setTimeout(() => {
+        setShowCharacters(true);
+        progressScene();
+      }, 300);
     }
   };
 
   const prevPage = () => {
     if (currentPage > 1) {
       setCurrentPage(prev => prev - 1);
+      setAnimationStep(0);
+      setShowCharacters(false);
+      setTimeout(() => {
+        setShowCharacters(true);
+        progressScene();
+      }, 300);
     }
   };
+
+  const progressScene = () => {
+    const scenes = ['intro', 'action', 'climax', 'resolution'];
+    const sceneIndex = Math.min(currentPage - 1, scenes.length - 1);
+    setCurrentScene(scenes[sceneIndex]);
+  };
+
+  // Auto-progress animation steps during reading
+  useEffect(() => {
+    if (isReading) {
+      const interval = setInterval(() => {
+        setAnimationStep(prev => (prev + 1) % 4);
+      }, 2000);
+      return () => clearInterval(interval);
+    }
+  }, [isReading]);
+
+  // Initialize scene when reading starts
+  useEffect(() => {
+    if (isReading && !showCharacters) {
+      setShowCharacters(true);
+      progressScene();
+    }
+  }, [isReading]);
+
+  // Get story-specific content and animations
+  const getStoryContent = () => {
+    const storyData = {
+      'book-1': { // The Cat in the Hat
+        characters: ['🐱', '👦', '👧'],
+        backgrounds: ['🏠', '🌧️', '🎪', '🧹'],
+        actions: ['dancing', 'juggling', 'cleaning', 'celebrating']
+      },
+      'book-2': { // Green Eggs and Ham  
+        characters: ['🐶', '🦆'],
+        backgrounds: ['🏠', '🚗', '🚂', '⛵'],
+        actions: ['offering', 'refusing', 'traveling', 'tasting']
+      },
+      'book-4': { // Frog and Toad
+        characters: ['🐸', '🐸'],
+        backgrounds: ['🌲', '🏞️', '🏊', '🎿'],
+        actions: ['swimming', 'sledding', 'walking', 'helping']
+      }
+    };
+    
+    return storyData[bookId as keyof typeof storyData] || {
+      characters: ['📚', '✨'],
+      backgrounds: ['🌟', '🎭', '🎨', '🌈'],
+      actions: ['reading', 'learning', 'growing', 'discovering']
+    };
+  };
+
+  const storyContent = getStoryContent();
 
   return (
     <div className="mobile-container">
@@ -164,11 +234,11 @@ export default function BookReader({ bookId }: BookReaderProps) {
           <div className="flex items-center justify-center space-x-3 mb-4">
             <h1 className="text-xl font-bold">{book.title}</h1>
             <LunaMascot 
-              mood="reading" 
+              mood="happy" 
               size="small" 
               position="inline"
               interactive={true}
-              context="reading"
+              context="lesson"
             />
           </div>
           <p className="text-emerald-100 text-sm mb-4">by {book.author}</p>
@@ -204,122 +274,375 @@ export default function BookReader({ bookId }: BookReaderProps) {
 
       {/* Reading Content */}
       <div className="page-content space-y-6">
-        <Card className="border-2 border-emerald-200">
-          <CardContent className="p-6">
-            <div className="space-y-4 text-gray-800 dark:text-gray-200 leading-relaxed">
-              <div className="text-center mb-6">
-                <div className="w-24 h-32 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg mx-auto mb-4 flex items-center justify-center text-white text-4xl">
-                  📖
-                </div>
-                <h3 className="text-lg font-semibold mb-2">{book.title}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Chapter {currentPage}</p>
-              </div>
+        <Card className="border-2 border-emerald-200 overflow-hidden">
+          <CardContent className="p-0">
+            {/* Animated Story Scene */}
+            <div className="relative h-64 bg-gradient-to-br from-blue-200 via-purple-200 to-pink-200 overflow-hidden">
+              {/* Background Animation */}
+              <motion.div
+                className="absolute inset-0 text-6xl flex items-center justify-center"
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ 
+                  scale: isReading ? [0.8, 1.2, 1] : 0.8,
+                  opacity: isReading ? 1 : 0.5,
+                  rotate: animationStep * 5
+                }}
+                transition={{ duration: 2, repeat: Infinity, repeatType: "reverse" }}
+              >
+                {storyContent.backgrounds[animationStep]}
+              </motion.div>
 
-              {/* Simulated book content based on description and themes */}
-              <div className="space-y-4 text-base leading-relaxed">
+              {/* Character Animations */}
+              <AnimatePresence>
+                {showCharacters && storyContent.characters.map((character, index) => (
+                  <motion.div
+                    key={`${character}-${currentPage}-${index}`}
+                    className="absolute text-5xl"
+                    initial={{ 
+                      x: -100,
+                      y: Math.random() * 100 + 50,
+                      scale: 0,
+                      rotate: -180
+                    }}
+                    animate={{ 
+                      x: [
+                        50 + (index * 80),
+                        70 + (index * 80),
+                        50 + (index * 80)
+                      ],
+                      y: [
+                        80 + (index * 30),
+                        60 + (index * 30), 
+                        80 + (index * 30)
+                      ],
+                      scale: isReading ? [1, 1.2, 1] : 1,
+                      rotate: [0, 10, -10, 0]
+                    }}
+                    exit={{ 
+                      x: 400,
+                      scale: 0,
+                      rotate: 180,
+                      transition: { duration: 0.5 }
+                    }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      repeatType: "reverse",
+                      delay: index * 0.5
+                    }}
+                  >
+                    {character}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+
+              {/* Magical Effects */}
+              {isReading && (
+                <motion.div
+                  className="absolute top-4 right-4 text-3xl"
+                  animate={{
+                    scale: [1, 1.5, 1],
+                    rotate: [0, 360],
+                    opacity: [0.7, 1, 0.7]
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    delay: 1
+                  }}
+                >
+                  ✨
+                </motion.div>
+              )}
+
+              {/* Story Action Indicator */}
+              <motion.div
+                className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white bg-opacity-90 px-4 py-2 rounded-full text-sm font-medium text-gray-700"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                {isReading ? `Characters are ${storyContent.actions[animationStep]}...` : 'Press Start Reading to begin the adventure!'}
+              </motion.div>
+
+              {/* Page Scene Indicator */}
+              <div className="absolute top-4 left-4">
+                <motion.div
+                  className="bg-emerald-500 text-white px-3 py-1 rounded-full text-sm font-bold"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  Scene {currentPage}
+                </motion.div>
+              </div>
+            </div>
+
+            {/* Story Text Content */}
+            <div className="p-6 space-y-4 text-gray-800 dark:text-gray-200 leading-relaxed">
+
+              {/* Dynamic Story Content with Animations */}
+              <motion.div 
+                className="space-y-4 text-base leading-relaxed"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
                 {currentPage === 1 && (
-                  <div>
-                    <p className="mb-4 font-semibold text-lg">Chapter 1: The Beginning</p>
-                    <p>{book.description}</p>
-                    <p className="mt-4">
-                      This story explores themes of {book.themes.join(", ").toLowerCase()}, 
-                      taking you on an incredible journey through {book.genre.toLowerCase()}.
-                    </p>
-                  </div>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.7 }}
+                  >
+                    <p className="mb-4 font-semibold text-lg">✨ Chapter 1: The Beginning</p>
+                    <motion.p
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 1 }}
+                    >
+                      {book.description}
+                    </motion.p>
+                    <motion.p 
+                      className="mt-4"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 1.3 }}
+                    >
+                      Watch as the animated story comes to life above! This tale explores themes of{" "}
+                      <span className="font-semibold text-emerald-600">
+                        {book.themes.join(", ").toLowerCase()}
+                      </span>, taking you on an incredible journey through {book.genre.toLowerCase()}.
+                    </motion.p>
+                    {isReading && (
+                      <motion.div
+                        className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-l-4 border-blue-500"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 2 }}
+                      >
+                        <p className="text-sm text-blue-700 dark:text-blue-300">
+                          📖 The characters are beginning their adventure! Watch them move and interact as you read.
+                        </p>
+                      </motion.div>
+                    )}
+                  </motion.div>
                 )}
                 
                 {currentPage > 1 && currentPage < totalPages && (
-                  <div>
-                    <p className="mb-4 font-semibold text-lg">Chapter {currentPage}: The Adventure Continues</p>
-                    <p>
-                      As our story unfolds, the characters face new challenges that test their 
-                      understanding of {book.themes[Math.min(currentPage - 2, book.themes.length - 1)].toLowerCase()}.
-                    </p>
-                    <p className="mt-4">
-                      The journey becomes more exciting with each page, revealing deeper insights 
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.7 }}
+                  >
+                    <p className="mb-4 font-semibold text-lg">🎭 Chapter {currentPage}: The Adventure Unfolds</p>
+                    <motion.p
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 1 }}
+                    >
+                      As our animated story unfolds above, the characters face new challenges that test their 
+                      understanding of <span className="font-semibold text-purple-600">
+                        {book.themes[Math.min(currentPage - 2, book.themes.length - 1)].toLowerCase()}
+                      </span>.
+                    </motion.p>
+                    <motion.p 
+                      className="mt-4"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 1.3 }}
+                    >
+                      The journey becomes more exciting with each animated scene, revealing deeper insights 
                       into the themes that make this book a true {book.genre.toLowerCase()} masterpiece.
-                    </p>
-                    <p className="mt-4">
-                      Perfect for readers at level {book.readingLevel}, this chapter builds on previous 
-                      events while introducing new elements that will captivate your imagination.
-                    </p>
-                  </div>
+                    </motion.p>
+                    {isReading && (
+                      <motion.div
+                        className="mt-4 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border-l-4 border-purple-500"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 1.6 }}
+                      >
+                        <p className="text-sm text-purple-700 dark:text-purple-300">
+                          🎬 Scene {currentPage}: Watch how the characters are {storyContent.actions[animationStep]} in this chapter!
+                        </p>
+                      </motion.div>
+                    )}
+                  </motion.div>
                 )}
 
                 {currentPage === totalPages && (
-                  <div>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.7 }}
+                  >
                     <div className="text-center mb-6">
-                      <LunaMascot 
-                        mood="celebration" 
-                        size="large" 
-                        position="inline"
-                        interactive={true}
-                        context="book-completion"
-                      />
+                      <motion.div
+                        initial={{ scale: 0, rotate: -180 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ delay: 1, type: "spring", stiffness: 200 }}
+                      >
+                        <LunaMascot 
+                          mood="celebrating" 
+                          size="large" 
+                          position="inline"
+                          interactive={true}
+                          context="achievement"
+                        />
+                      </motion.div>
                     </div>
-                    <p className="mb-4 font-semibold text-lg text-center">The Conclusion</p>
-                    <p>
-                      As we reach the end of "{book.title}", we've journeyed through a remarkable 
-                      exploration of {book.themes.join(", ").toLowerCase()}.
-                    </p>
-                    <p className="mt-4">
-                      This {book.genre.toLowerCase()} has shown us the importance of the themes 
+                    <motion.p 
+                      className="mb-4 font-semibold text-lg text-center"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 1.2 }}
+                    >
+                      🎬 The Grand Finale
+                    </motion.p>
+                    <motion.p
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 1.4 }}
+                    >
+                      As we reach the end of "{book.title}", our animated characters have taken us through a remarkable 
+                      exploration of <span className="font-semibold text-emerald-600">
+                        {book.themes.join(", ").toLowerCase()}
+                      </span>.
+                    </motion.p>
+                    <motion.p 
+                      className="mt-4"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 1.6 }}
+                    >
+                      This {book.genre.toLowerCase()} has come alive through animation, showing us the importance of the themes 
                       woven throughout its pages, leaving us with valuable lessons and unforgettable memories.
-                    </p>
-                    <div className="mt-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-700">
-                      <p className="font-semibold text-emerald-600 text-center mb-2">
+                    </motion.p>
+                    <motion.div 
+                      className="mt-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-700"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 1.8, type: "spring" }}
+                    >
+                      <motion.p 
+                        className="font-semibold text-emerald-600 text-center mb-2"
+                        animate={{ scale: [1, 1.05, 1] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                      >
                         🎉 Amazing job, reader! 
-                      </p>
+                      </motion.p>
                       <p className="text-center">
-                        You've completed this {book.pages}-page journey! 
-                        You've earned <span className="font-bold">{book.xpReward} XP</span> and <span className="font-bold">{book.coinReward} coins</span> for your dedication to reading.
+                        You've experienced this {book.pages}-page animated journey! 
+                        You've earned <span className="font-bold text-yellow-600">{book.xpReward} XP</span> and <span className="font-bold text-blue-600">{book.coinReward} coins</span> for your dedication to reading.
                       </p>
-                    </div>
-                  </div>
+                      <motion.div
+                        className="mt-4 flex justify-center"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 2 }}
+                      >
+                        <motion.div
+                          className="text-4xl"
+                          animate={{ 
+                            rotate: [0, 10, -10, 0],
+                            scale: [1, 1.2, 1]
+                          }}
+                          transition={{ 
+                            duration: 1,
+                            repeat: Infinity,
+                            repeatType: "reverse"
+                          }}
+                        >
+                          🌟
+                        </motion.div>
+                      </motion.div>
+                    </motion.div>
+                  </motion.div>
                 )}
-              </div>
+              </motion.div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Navigation Controls */}
-        <div className="flex items-center justify-between">
-          <Button
-            variant="outline"
-            onClick={prevPage}
-            disabled={currentPage === 1}
-            className="flex items-center"
+        {/* Enhanced Navigation Controls */}
+        <motion.div 
+          className="flex items-center justify-between space-x-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+        >
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex-1"
           >
-            <ChevronLeft className="w-4 h-4 mr-2" />
-            Previous
-          </Button>
-
-          <div className="flex items-center space-x-2">
-            <BookOpen className="w-5 h-5 text-emerald-600" />
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-              {Math.round(totalReadingTime)} min read
-            </span>
-          </div>
-
-          {currentPage < totalPages ? (
             <Button
-              onClick={nextPage}
-              className="flex items-center bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600"
+              onClick={prevPage}
+              disabled={currentPage === 1}
+              variant="outline"
+              className="w-full relative overflow-hidden"
             >
-              Next
-              <ChevronRight className="w-4 h-4 ml-2" />
+              <motion.div
+                className="flex items-center"
+                initial={{ x: 0 }}
+                whileHover={{ x: -2 }}
+              >
+                <ChevronLeft className="w-4 h-4 mr-2" />
+                Previous Scene
+              </motion.div>
             </Button>
+          </motion.div>
+          
+          {currentPage === totalPages ? (
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="flex-1"
+            >
+              <Button
+                onClick={handleComplete}
+                disabled={completeBookMutation.isPending}
+                className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 relative overflow-hidden"
+              >
+                <motion.div
+                  className="flex items-center"
+                  animate={completeBookMutation.isPending ? { opacity: [1, 0.7, 1] } : {}}
+                  transition={{ duration: 1, repeat: Infinity }}
+                >
+                  {completeBookMutation.isPending ? "Completing Story..." : "Finish Adventure"}
+                  <Trophy className="w-4 h-4 ml-2" />
+                </motion.div>
+                {!completeBookMutation.isPending && (
+                  <motion.div
+                    className="absolute inset-0 bg-white opacity-0"
+                    animate={{ opacity: [0, 0.1, 0] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
+                )}
+              </Button>
+            </motion.div>
           ) : (
-            <Button
-              onClick={handleComplete}
-              disabled={completeBookMutation.isPending}
-              className="flex items-center bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600"
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="flex-1"
             >
-              {completeBookMutation.isPending ? "Completing..." : "Complete Book"}
-              <Star className="w-4 h-4 ml-2" />
-            </Button>
+              <Button
+                onClick={nextPage}
+                disabled={currentPage >= totalPages}
+                variant="outline"
+                className="w-full relative overflow-hidden"
+              >
+                <motion.div
+                  className="flex items-center"
+                  initial={{ x: 0 }}
+                  whileHover={{ x: 2 }}
+                >
+                  Next Scene
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </motion.div>
+              </Button>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
 
         {/* Book Info */}
         <Card className="border-emerald-200">
