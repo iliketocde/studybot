@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Brain, Star, Trophy, AlertTriangle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { ArrowLeft, Brain, Star, Trophy, AlertTriangle, Zap, Timer, Target, Award } from "lucide-react";
 
 interface MemoryCard {
   id: number;
@@ -9,6 +12,9 @@ interface MemoryCard {
   isFlipped: boolean;
   isMatched: boolean;
   emoji: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  category: string;
+  points: number;
 }
 
 interface MemoryMatchProps {
@@ -25,16 +31,20 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
   const [gameEnded, setGameEnded] = useState(false);
   const [timeElapsed, setTimeElapsed] = useState(0);
 
-  // Educational pairs for memory matching
+  // Advanced educational pairs for memory matching
   const cardPairs = [
-    { content: "2 + 2", match: "4", emoji: "🔢" },
-    { content: "10 ÷ 2", match: "5", emoji: "➗" },
-    { content: "H₂O", match: "Water", emoji: "💧" },
-    { content: "O₂", match: "Oxygen", emoji: "🫁" },
-    { content: "Paris", match: "France", emoji: "🇫🇷" },
-    { content: "Tokyo", match: "Japan", emoji: "🇯🇵" },
-    { content: "Cat", match: "Feline", emoji: "🐱" },
-    { content: "Dog", match: "Canine", emoji: "🐕" },
+    { content: "E = mc²", match: "Mass-Energy Equivalence", emoji: "⚡" },
+    { content: "C₆H₁₂O₆", match: "Glucose", emoji: "🍯" },
+    { content: "Photosynthesis", match: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂", emoji: "🌱" },
+    { content: "Mitochondria", match: "Cellular Powerhouse", emoji: "⚡" },
+    { content: "DNA Replication", match: "Semiconservative Process", emoji: "🧬" },
+    { content: "Pythagoras", match: "a² + b² = c²", emoji: "📐" },
+    { content: "Quantum Mechanics", match: "Wave-Particle Duality", emoji: "⚛️" },
+    { content: "Photon", match: "Light Particle", emoji: "💡" },
+    { content: "Entropy", match: "Measure of Disorder", emoji: "🌪️" },
+    { content: "Evolution", match: "Natural Selection", emoji: "🦎" },
+    { content: "Gravity", match: "Spacetime Curvature", emoji: "🌌" },
+    { content: "Neuron", match: "Brain Cell", emoji: "🧠" },
   ];
 
   useEffect(() => {
@@ -93,26 +103,39 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
     const gameCards: MemoryCard[] = [];
     let cardId = 0;
 
-    // Create pairs of cards
-    cardPairs.forEach(pair => {
+    // Select random pairs with varying difficulty levels
+    const selectedPairs = [...cardPairs].sort(() => Math.random() - 0.5).slice(0, 6);
+
+    // Create pairs of cards with advanced properties
+    selectedPairs.forEach((pair, index) => {
+      const difficulty = index < 2 ? 'easy' : index < 4 ? 'medium' : 'hard';
+      const basePoints = difficulty === 'easy' ? 10 : difficulty === 'medium' ? 20 : 30;
+      const category = getCategoryForPair(pair);
+      
       gameCards.push({
         id: cardId++,
         content: pair.content,
         isFlipped: false,
         isMatched: false,
-        emoji: pair.emoji
+        emoji: pair.emoji,
+        difficulty,
+        category,
+        points: basePoints
       });
       gameCards.push({
         id: cardId++,
         content: pair.match,
         isFlipped: false,
         isMatched: false,
-        emoji: pair.emoji
+        emoji: pair.emoji,
+        difficulty,
+        category,
+        points: basePoints
       });
     });
 
-    // Shuffle cards
-    const shuffledCards = [...gameCards].sort(() => Math.random() - 0.5);
+    // Advanced shuffle algorithm for better randomization
+    const shuffledCards = fisherYatesShuffle([...gameCards]);
     setCards(shuffledCards);
     setFlippedCards([]);
     setMoves(0);
@@ -120,6 +143,24 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
     setTimeElapsed(0);
     setGameStarted(true);
     setGameEnded(false);
+  };
+
+  // Advanced Fisher-Yates shuffle algorithm
+  const fisherYatesShuffle = (array: MemoryCard[]) => {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  };
+
+  const getCategoryForPair = (pair: any) => {
+    if (pair.content.includes('E = mc²') || pair.content.includes('Quantum')) return 'Physics';
+    if (pair.content.includes('DNA') || pair.content.includes('Mitochondria')) return 'Biology';
+    if (pair.content.includes('C₆H₁₂O₆') || pair.content.includes('Photosynthesis')) return 'Chemistry';
+    if (pair.content.includes('Pythagoras') || pair.content.includes('²')) return 'Mathematics';
+    if (pair.content.includes('Neuron') || pair.content.includes('Brain')) return 'Neuroscience';
+    return 'General Science';
   };
 
   const handleCardClick = (cardId: number) => {
@@ -137,12 +178,24 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
   const handleGameEnd = () => {
     setGameEnded(true);
     
-    // Calculate score based on moves and time
+    // Advanced scoring algorithm considering difficulty and performance
     const baseScore = 1000;
-    const movesPenalty = moves * 5;
-    const timePenalty = timeElapsed * 2;
-    const finalScore = Math.max(100, baseScore - movesPenalty - timePenalty);
-    const xpEarned = Math.round(finalScore * 1.2);
+    const difficultyBonus = cards.reduce((total, card) => {
+      if (!card.isMatched) return total;
+      return total + (card.difficulty === 'hard' ? 50 : card.difficulty === 'medium' ? 25 : 10);
+    }, 0);
+    
+    // Performance multipliers
+    const efficiencyBonus = moves <= 12 ? 200 : moves <= 18 ? 100 : 0;
+    const speedBonus = timeElapsed <= 60 ? 150 : timeElapsed <= 120 ? 75 : 0;
+    const perfectMatchBonus = matches === 6 ? 300 : 0;
+    
+    // Penalties
+    const movesPenalty = Math.max(0, (moves - 12) * 8);
+    const timePenalty = Math.max(0, (timeElapsed - 60) * 3);
+    
+    const finalScore = Math.max(100, baseScore + difficultyBonus + efficiencyBonus + speedBonus + perfectMatchBonus - movesPenalty - timePenalty);
+    const xpEarned = Math.round(finalScore * 1.5);
     
     onGameEnd(finalScore, xpEarned);
   };
@@ -320,33 +373,141 @@ export function MemoryMatch({ onGameEnd, onBack }: MemoryMatchProps) {
         {/* Game Board */}
         <div className="flex-1 flex items-center justify-center">
           <div className="grid grid-cols-4 gap-3 max-w-sm w-full">
-            {cards.map((card) => (
-              <Card
-                key={card.id}
-                className={`aspect-square cursor-pointer transition-all duration-300 transform ${
-                  card.isFlipped || card.isMatched
-                    ? 'bg-white text-purple-600 scale-105'
-                    : 'bg-white bg-opacity-20 hover:bg-opacity-30 text-white'
-                } ${card.isMatched ? 'ring-2 ring-yellow-400' : ''}`}
-                onClick={() => handleCardClick(card.id)}
-                data-testid={`card-${card.id}`}
-              >
-                <CardContent className="flex flex-col items-center justify-center h-full p-2">
-                  {card.isFlipped || card.isMatched ? (
-                    <>
-                      <div className="text-lg mb-1">{card.emoji}</div>
-                      <div className="text-xs font-medium text-center leading-tight">
-                        {card.content}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-2xl">
-                      <Star className="w-6 h-6" />
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+            <AnimatePresence>
+              {cards.map((card, index) => (
+                <motion.div
+                  key={card.id}
+                  initial={{ opacity: 0, scale: 0.8, rotateY: -180 }}
+                  animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                  transition={{ 
+                    delay: index * 0.1,
+                    duration: 0.6,
+                    type: "spring",
+                    stiffness: 100
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Card
+                    className={`aspect-square cursor-pointer transition-all duration-500 transform relative overflow-hidden ${
+                      card.isFlipped || card.isMatched
+                        ? 'bg-gradient-to-br from-white to-gray-100 text-purple-600 shadow-lg'
+                        : 'bg-gradient-to-br from-purple-400/30 to-pink-500/30 hover:from-purple-400/50 hover:to-pink-500/50 text-white backdrop-blur-sm'
+                    } ${card.isMatched ? 'ring-4 ring-yellow-400 ring-opacity-80 shadow-xl' : ''}`}
+                    onClick={() => handleCardClick(card.id)}
+                    data-testid={`card-${card.id}`}
+                  >
+                    <CardContent className="flex flex-col items-center justify-center h-full p-2 relative">
+                      {/* Difficulty indicator */}
+                      {(card.isFlipped || card.isMatched) && (
+                        <Badge 
+                          variant={card.difficulty === 'hard' ? 'destructive' : card.difficulty === 'medium' ? 'default' : 'secondary'}
+                          className="absolute top-1 right-1 text-xs scale-75"
+                        >
+                          {card.difficulty}
+                        </Badge>
+                      )}
+                      
+                      {/* Category indicator */}
+                      {(card.isFlipped || card.isMatched) && (
+                        <div className="absolute bottom-1 left-1 text-xs opacity-60 font-medium">
+                          {card.category}
+                        </div>
+                      )}
+
+                      <motion.div
+                        animate={card.isFlipped || card.isMatched ? { rotateY: 0 } : { rotateY: 180 }}
+                        transition={{ duration: 0.6, type: "spring" }}
+                        className="w-full h-full flex flex-col items-center justify-center"
+                      >
+                        {card.isFlipped || card.isMatched ? (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.3 }}
+                            className="flex flex-col items-center text-center"
+                          >
+                            <motion.div 
+                              className="text-xl mb-1"
+                              animate={card.isMatched ? { 
+                                scale: [1, 1.2, 1],
+                                rotate: [0, 10, -10, 0]
+                              } : {}}
+                              transition={{ duration: 0.5 }}
+                            >
+                              {card.emoji}
+                            </motion.div>
+                            <motion.div 
+                              className="text-xs font-semibold text-center leading-tight"
+                              style={{ fontSize: card.content.length > 20 ? '0.65rem' : '0.75rem' }}
+                            >
+                              {card.content}
+                            </motion.div>
+                            
+                            {/* Points indicator */}
+                            <motion.div 
+                              className="absolute top-1 left-1 text-xs bg-purple-600 text-white rounded-full px-1 flex items-center"
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{ delay: 0.4 }}
+                            >
+                              <Zap className="w-2 h-2 mr-0.5" />
+                              {card.points}
+                            </motion.div>
+                          </motion.div>
+                        ) : (
+                          <motion.div 
+                            className="text-3xl"
+                            animate={{ 
+                              scale: [1, 1.1, 1],
+                              rotate: [0, 5, -5, 0]
+                            }}
+                            transition={{ 
+                              duration: 2,
+                              repeat: Infinity,
+                              repeatType: "reverse"
+                            }}
+                          >
+                            <Brain className="w-8 h-8" />
+                          </motion.div>
+                        )}
+                      </motion.div>
+
+                      {/* Particle effect for matched cards */}
+                      {card.isMatched && (
+                        <motion.div
+                          className="absolute inset-0 pointer-events-none"
+                          initial={{ opacity: 1 }}
+                          animate={{ opacity: 0 }}
+                          transition={{ duration: 2 }}
+                        >
+                          {[...Array(6)].map((_, i) => (
+                            <motion.div
+                              key={i}
+                              className="absolute w-1 h-1 bg-yellow-400 rounded-full"
+                              initial={{ 
+                                x: "50%", 
+                                y: "50%",
+                                scale: 0
+                              }}
+                              animate={{ 
+                                x: `${50 + (Math.random() - 0.5) * 200}%`,
+                                y: `${50 + (Math.random() - 0.5) * 200}%`,
+                                scale: [0, 1, 0]
+                              }}
+                              transition={{ 
+                                duration: 1.5,
+                                delay: i * 0.1
+                              }}
+                            />
+                          ))}
+                        </motion.div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         </div>
       </div>

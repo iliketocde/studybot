@@ -34,40 +34,40 @@ export function GuessThePicture({ onGameEnd, onBack }: GuessThePictureProps) {
       id: 1,
       emoji: "🌞",
       name: "Sun",
-      hints: ["It gives us light", "It's a star", "Solar panels use its energy"],
-      category: "Science",
+      hints: ["Nuclear fusion powers this celestial body", "It's classified as a G-type main-sequence star", "Its core temperature reaches 15 million degrees Celsius"],
+      category: "Astrophysics",
       difficulty: "easy"
     },
     {
       id: 2,
       emoji: "🌍",
       name: "Earth",
-      hints: ["Our home planet", "Third from the Sun", "Has one moon"],
-      category: "Science", 
+      hints: ["Located in the habitable zone with liquid water", "Tilted at 23.5 degrees creating seasonal variations", "Protected by a magnetosphere deflecting solar wind"],
+      category: "Planetary Science", 
       difficulty: "easy"
     },
     {
       id: 3,
       emoji: "🦴",
       name: "Bone",
-      hints: ["Part of skeleton", "Made of calcium", "Protects organs"],
-      category: "Biology",
+      hints: ["Composed of collagen protein matrix and hydroxyapatite crystals", "Undergoes continuous remodeling by osteoblasts and osteoclasts", "Contains red bone marrow producing hematopoietic stem cells"],
+      category: "Human Physiology",
       difficulty: "medium"
     },
     {
       id: 4,
       emoji: "🧬",
       name: "DNA",
-      hints: ["Contains genetic code", "Double helix shape", "Found in cells"],
-      category: "Biology",
+      hints: ["Antiparallel strands with complementary base pairing", "Contains 3.2 billion base pairs in human genome", "Undergoes semiconservative replication during cell division"],
+      category: "Molecular Biology",
       difficulty: "hard"
     },
     {
       id: 5,
       emoji: "⚛️",
       name: "Atom",
-      hints: ["Smallest unit of matter", "Has protons and electrons", "Building block of elements"],
-      category: "Chemistry",
+      hints: ["Electron probability clouds described by quantum mechanics", "Nuclear binding energy follows Einstein's mass-energy equivalence", "Electron configuration determines chemical bonding properties"],
+      category: "Quantum Chemistry",
       difficulty: "medium"
     },
     {

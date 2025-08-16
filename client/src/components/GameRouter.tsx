@@ -4,6 +4,9 @@ import { MemoryMatch } from "./games/MemoryMatch";
 import { TowerDefense } from "./games/TowerDefense";
 import { GuessThePicture } from "./games/GuessThePicture";
 import { StreakSaver } from "./games/StreakSaver";
+import { AdvancedMathChallenge } from "./games/AdvancedMathChallenge";
+import { PhysicsSimulator } from "./games/PhysicsSimulator";
+import { AIWordBuilder } from "./games/AIWordBuilder";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -94,6 +97,30 @@ export function GameRouter({ gameId, onBack, currentStreak = 5 }: GameRouterProp
           onGameEnd={(score, xp, saved) => handleGameEnd(score, xp, saved)}
           onBack={onBack}
           currentStreak={currentStreak}
+        />
+      );
+    
+    case 'advanced-math-challenge':
+      return (
+        <AdvancedMathChallenge 
+          onGameEnd={handleGameEnd}
+          onBack={onBack}
+        />
+      );
+    
+    case 'physics-simulator':
+      return (
+        <PhysicsSimulator 
+          onGameEnd={handleGameEnd}
+          onBack={onBack}
+        />
+      );
+    
+    case 'ai-word-builder':
+      return (
+        <AIWordBuilder 
+          onGameEnd={handleGameEnd}
+          onBack={onBack}
         />
       );
     

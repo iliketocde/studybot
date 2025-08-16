@@ -112,6 +112,54 @@ const originalGames = [
     players: 720,
     playCount: 9800,
     difficulty: 'Medium'
+  },
+  {
+    id: 'advanced-math-challenge',
+    name: 'Advanced Math Challenge',
+    title: 'Advanced Math Challenge',
+    description: 'AI-powered adaptive mathematics with real-time difficulty adjustment',
+    subject: 'Math',
+    type: 'advanced',
+    icon: '🧮',
+    duration: 15,
+    xpReward: 150,
+    maxScore: 500,
+    rating: 4.9,
+    players: 2200,
+    playCount: 28500,
+    difficulty: 'Advanced'
+  },
+  {
+    id: 'physics-simulator',
+    name: 'Physics Simulator',
+    title: 'Physics Simulator',
+    description: 'Interactive physics experiments with real-time simulations',
+    subject: 'Science',
+    type: 'simulation',
+    icon: '⚛️',
+    duration: 20,
+    xpReward: 200,
+    maxScore: 600,
+    rating: 4.8,
+    players: 1850,
+    playCount: 24700,
+    difficulty: 'Expert'
+  },
+  {
+    id: 'ai-word-builder',
+    name: 'AI Word Builder',
+    title: 'AI Word Builder',
+    description: 'Advanced vocabulary challenge with AI adaptation and etymology',
+    subject: 'English',
+    type: 'advanced',
+    icon: '📚',
+    duration: 12,
+    xpReward: 120,
+    maxScore: 400,
+    rating: 4.7,
+    players: 1600,
+    playCount: 19800,
+    difficulty: 'Advanced'
   }
 ];
 
