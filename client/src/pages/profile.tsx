@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { User, Subject } from "@shared/schema";
-import { Camera, User as UserIcon, Settings, Trophy, Star, BookOpen } from "lucide-react";
+import { Camera, User as UserIcon, Settings, Trophy, Star, BookOpen, LogOut } from "lucide-react";
 
 export default function Profile() {
   const [, navigate] = useLocation();
@@ -123,6 +123,25 @@ export default function Profile() {
         ? prev.subjects.filter(id => id !== subjectId)
         : [...prev.subjects, subjectId]
     }));
+  };
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", {});
+      queryClient.clear();
+      toast({
+        title: "Goodbye!",
+        description: "You have been successfully logged out. See you next time!",
+      });
+      navigate("/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast({
+        title: "Error",
+        description: "There was an issue logging out. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   if (isLoading) {
@@ -338,6 +357,21 @@ export default function Profile() {
                 </p>
               )}
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Logout Section */}
+        <Card className="border-red-200">
+          <CardContent className="p-6">
+            <Button
+              onClick={handleLogout}
+              variant="destructive"
+              className="w-full"
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign Out
+            </Button>
           </CardContent>
         </Card>
       </div>

@@ -134,7 +134,7 @@
   background: linear-gradient(135deg, hsl(var(--secondary-purple)) 0%, hsl(var(--secondary-pink)) 100%);
 }
 
-/* Mobile container and layout styles */
+/* Responsive container and layout styles */
 .mobile-container {
   min-height: 100vh;
   max-width: 428px;
@@ -142,6 +142,77 @@
   position: relative;
   overflow-x: hidden;
   background: hsl(var(--background));
+}
+
+/* Tablet styles (768px and up) */
+@media (min-width: 768px) {
+  .mobile-container {
+    max-width: 768px;
+    padding: 0 1rem;
+  }
+  
+  .mobile-grid-2 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  
+  .mobile-grid-3 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  
+  .page-header {
+    padding: 4rem 2rem 2rem;
+  }
+  
+  .page-content {
+    padding: 2rem;
+  }
+  
+  .status-bar {
+    display: none; /* Hide mobile status bar on tablets */
+  }
+}
+
+/* Desktop styles (1024px and up) */
+@media (min-width: 1024px) {
+  .mobile-container {
+    max-width: 1200px;
+    padding: 0 2rem;
+  }
+  
+  .mobile-grid-2 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  
+  .mobile-grid-3 {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2.5rem;
+  }
+  
+  .page-header {
+    padding: 5rem 3rem 3rem;
+  }
+  
+  .page-content {
+    padding: 3rem;
+  }
+}
+
+/* Large desktop styles (1440px and up) */
+@media (min-width: 1440px) {
+  .mobile-container {
+    max-width: 1400px;
+  }
+  
+  .page-header {
+    padding: 6rem 4rem 4rem;
+  }
+  
+  .page-content {
+    padding: 4rem;
+  }
 }
 
 /* Status bar styling */

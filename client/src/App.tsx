@@ -20,6 +20,8 @@ import LiveGames from "@/pages/live-games";
 import SubjectLessons from "@/pages/subject-lessons";
 import SubjectGames from "@/pages/subject-games";
 import PlacementTest from "@/pages/placement-test";
+import Books from "@/pages/books";
+import BookReader from "@/pages/book-reader";
 import NotFound from "@/pages/not-found";
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -107,6 +109,18 @@ function Router() {
         {(params) => (
           <AuthGuard>
             <PlacementTest />
+          </AuthGuard>
+        )}
+      </Route>
+      <Route path="/books">
+        <AuthGuard>
+          <Books />
+        </AuthGuard>
+      </Route>
+      <Route path="/books/:bookId">
+        {(params) => (
+          <AuthGuard>
+            <BookReader bookId={params.bookId} />
           </AuthGuard>
         )}
       </Route>
