@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Bot, X, Send, Lightbulb, MessageCircle, Settings } from "lucide-react";
+import { Bot, X, Send, Lightbulb, MessageCircle, Settings, Heart, Star, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -18,7 +20,24 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
+  emotion?: 'happy' | 'excited' | 'thinking' | 'encouraging' | 'playful';
 }
+
+const LUNA_EMOTIONS = {
+  happy: "😊",
+  excited: "🤩", 
+  thinking: "🤔",
+  encouraging: "💪",
+  playful: "😄"
+};
+
+const LUNA_GREETINGS = [
+  "Hi there, superstar! 🌟 I'm Luna, your learning buddy!",
+  "Hello, amazing learner! 🚀 Luna here to help you explore!",
+  "Hey champion! 💫 Luna's ready to make learning fun!",
+  "Hi friend! 🎈 I'm Luna and I love helping kids like you!",
+  "Hello there! ⭐ Luna at your service for awesome learning!"
+];
 
 export function AIAssistant({ currentPage = "general", context = "", suggestions = true }: AIAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -30,6 +49,7 @@ export function AIAssistant({ currentPage = "general", context = "", suggestions
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [lunaEmotion, setLunaEmotion] = useState<keyof typeof LUNA_EMOTIONS>('happy');
   const { toast } = useToast();
 
   // Get user settings for AI suggestions
@@ -51,11 +71,16 @@ export function AIAssistant({ currentPage = "general", context = "", suggestions
       return response.json();
     },
     onSuccess: (data) => {
+      // Update Luna's emotion based on response
+      const emotions = ['happy', 'excited', 'encouraging', 'playful'] as const;
+      setLunaEmotion(emotions[Math.floor(Math.random() * emotions.length)]);
+      
       const assistantMessage: Message = {
         id: Date.now().toString(),
         role: "assistant", 
         content: data.response,
-        timestamp: new Date()
+        timestamp: new Date(),
+        emotion: lunaEmotion,
       };
       setMessages(prev => [...prev, assistantMessage]);
       setIsTyping(false);
@@ -76,8 +101,9 @@ export function AIAssistant({ currentPage = "general", context = "", suggestions
       const welcomeMessage: Message = {
         id: "welcome",
         role: "assistant",
-        content: `Hi! I'm Luna, your AI learning assistant! 🌙\n\nI'm here to help you with your studies. I can:\n• Answer questions about any subject\n• Help you understand difficult concepts\n• Give study tips and strategies\n• Provide encouragement when you're stuck\n\nWhat would you like to learn about today?`,
-        timestamp: new Date()
+        content: LUNA_GREETINGS[Math.floor(Math.random() * LUNA_GREETINGS.length)] + `\n\nI'm here to make learning super fun! I can:\n🎯 Help with any subject questions\n🧠 Explain tricky concepts in simple ways\n✨ Give amazing study tips\n💪 Cheer you on when learning gets tough\n🎮 Suggest fun ways to practice\n\nWhat adventure should we go on today?`,
+        timestamp: new Date(),
+        emotion: 'happy'
       };
       setMessages([welcomeMessage]);
     }
@@ -89,11 +115,11 @@ export function AIAssistant({ currentPage = "general", context = "", suggestions
 
     const suggestionsTimer = setTimeout(() => {
       if (currentPage === "games" && !isOpen) {
-        showSuggestion("I notice you're looking at games! Want some tips on which game might help with your current subjects?");
+        showSuggestion("🎮 Ooh, games! I can help you pick the perfect one for your learning goals!");
       } else if (currentPage === "subjects" && !isOpen) {
-        showSuggestion("Need help choosing what to study next? I can suggest subjects based on your progress!");
+        showSuggestion("📚 Want me to suggest which subject to explore next? I love helping with that!");
       } else if (currentPage === "dashboard" && !isOpen) {
-        showSuggestion("Ready to learn something new today? I can recommend your next study session!");
+        showSuggestion("🌟 Ready for an awesome learning adventure today? Let's plan something fun!");
       }
     }, 30000); // Show suggestion after 30 seconds
 

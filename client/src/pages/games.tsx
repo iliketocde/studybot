@@ -1,252 +1,355 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Coins, Star, Filter } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { AIAssistant } from "@/components/ai-assistant";
-import { GameCard } from "@/components/game-card";
-import { GameRouter } from "@/components/GameRouter";
+import { PlatformerGame } from "@/components/PlatformerGame";
+import { ReadingBooks } from "@/components/ReadingBooks";
+import { PageTransition, StaggerContainer, StaggerItem, HoverCard } from "@/components/PageTransition";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { Game, User } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Game, User } from "@shared/schema";
+import { Trophy, Users, Clock, Star, Play, ArrowLeft, BookOpen, Gamepad2 } from "lucide-react";
+
+type GameMode = 'menu' | 'platformer' | 'reading' | 'quiz' | 'memory';
 
 export default function Games() {
-  const [selectedSubject, setSelectedSubject] = useState<string>("all");
-  const [currentGame, setCurrentGame] = useState<string | null>(null);
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
+  const [currentGame, setCurrentGame] = useState<GameMode>('menu');
+  const [selectedSubject, setSelectedSubject] = useState('Math');
 
-  // Fetch user data for coins display
   const { data: userData } = useQuery<{ user: User }>({
     queryKey: ["/api/auth/me"],
   });
 
-  // Fetch games
   const { data: gamesData, isLoading } = useQuery<{ games: Game[] }>({
-    queryKey: ["/api/games", selectedSubject !== "all" ? selectedSubject : ""],
+    queryKey: ["/api/games"],
   });
 
-  // Start game session mutation
-  const startGameMutation = useMutation({
-    mutationFn: async (gameId: string) => {
-      const response = await apiRequest("POST", "/api/study-sessions", {
-        sessionType: 'game',
-        duration: 0,
-        xpGained: 0,
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      toast({
-        title: "Game Started!",
-        description: "Good luck and have fun learning!",
-      });
-    },
-  });
+  const user = userData?.user;
+  const games = gamesData?.games || [];
 
-  const handlePlayGame = (game: Game) => {
-    startGameMutation.mutate(game.id);
-    setCurrentGame(game.id);
+  const handleGameComplete = (score: number) => {
+    // Award XP and coins based on performance
+    const xpGained = Math.round(score * 1.5);
+    const coinsGained = Math.round(score / 10);
+    
+    // Show celebration
+    console.log(`Game completed! Score: ${score}, XP: ${xpGained}, Coins: ${coinsGained}`);
+    
+    // Return to menu
+    setTimeout(() => {
+      setCurrentGame('menu');
+    }, 3000);
   };
 
-  const handleBackToGames = () => {
-    setCurrentGame(null);
-  };
-
-  const filteredGames = gamesData?.games || [];
-  const subjectSet = new Set(filteredGames.map(game => game.subject));
-  const subjects = Array.from(subjectSet);
-
-  // If a game is selected, show the game router
-  if (currentGame) {
+  if (isLoading) {
     return (
-      <GameRouter 
-        gameId={currentGame} 
-        onBack={handleBackToGames}
-        currentStreak={userData?.user?.streak || 0}
-      />
+      <div className="mobile-container">
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-center">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-gray-600 dark:text-gray-400">Loading games...</p>
+          </div>
+        </div>
+      </div>
     );
   }
 
+  // Game Views
+  if (currentGame === 'platformer') {
+    return (
+      <div className="mobile-container">
+        <div className="status-bar">
+          <span>9:41</span>
+          <span>StudyQuest Games</span>
+          <span>🔋 📶</span>
+        </div>
+
+        <PageTransition>
+          <div className="p-4 space-y-4">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentGame('menu')}
+                data-testid="button-back-to-menu"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+              <h1 className="text-xl font-bold">Math Platformer Adventure</h1>
+            </div>
+
+            <PlatformerGame 
+              subject={selectedSubject}
+              onComplete={handleGameComplete}
+            />
+          </div>
+        </PageTransition>
+
+        <BottomNavigation />
+        <AIAssistant currentPage="games" context="User playing 2D platformer math game" />
+      </div>
+    );
+  }
+
+  if (currentGame === 'reading') {
+    return (
+      <div className="mobile-container">
+        <div className="status-bar">
+          <span>9:41</span>
+          <span>StudyQuest Reading</span>
+          <span>🔋 📶</span>
+        </div>
+
+        <PageTransition>
+          <div className="p-4 space-y-4">
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentGame('menu')}
+                data-testid="button-back-to-menu"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+              <h1 className="text-xl font-bold">Reading Adventure</h1>
+            </div>
+
+            <ReadingBooks 
+              grade={user?.grade || "3rd"}
+              onComplete={handleGameComplete}
+            />
+          </div>
+        </PageTransition>
+
+        <BottomNavigation />
+        <AIAssistant currentPage="games" context="User reading interactive books" />
+      </div>
+    );
+  }
+
+  // Main Games Menu
   return (
     <div className="mobile-container">
       {/* Status Bar */}
       <div className="status-bar">
         <span>9:41</span>
-        <span>StudyQuest</span>
+        <span>StudyQuest Games</span>
         <span>🔋 📶</span>
       </div>
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-pink-500 to-yellow-500 content-safe-wide text-white page-header">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-2xl font-bold">Game Center</h1>
-            <p className="text-sm opacity-90">Challenge yourself and earn rewards!</p>
-          </div>
-          <div className="flex items-center space-x-2 bg-white bg-opacity-20 rounded-lg px-3 py-2">
-            <Coins className="w-5 h-5 text-yellow-300" />
-            <span className="font-bold" data-testid="text-coins">
-              {userData?.user?.coins?.toLocaleString() || 0}
-            </span>
-          </div>
+      <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 content-safe-wide text-white page-header">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-2">Learning Games</h1>
+          <p className="text-purple-100 text-sm">Play, learn, and have fun!</p>
         </div>
       </div>
 
-      {/* Scrollable Content */}
-      <div className="page-content">
-        <div className="section-spacing content-safe-wide">
-          {/* Featured Game */}
-          <div className="-mt-6">
-            <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-4 text-white shadow-lg">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h3 className="font-bold text-lg">Quiz Battle</h3>
-                  <p className="text-sm opacity-90">Math • Grade 8</p>
-                  <p className="text-xs opacity-80">Live opponents: 47</p>
-                </div>
-                <Button
-                  className="bg-white text-indigo-600 hover:bg-gray-100 mobile-button"
-                  onClick={() => {
-                    toast({
-                      title: "Coming Soon!",
-                      description: "Multiplayer battles are being developed.",
-                    });
-                  }}
-                  data-testid="button-featured-game"
-                >
-                  PLAY NOW
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* Games List */}
-          <div className="bottom-safe-area">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-primary-contrast">Available Games</h2>
-              <div className="flex items-center space-x-3">
-                <Filter className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-                  <SelectTrigger className="w-32" data-testid="select-subject-filter">
-                    <SelectValue placeholder="All subjects" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Subjects</SelectItem>
-                    {Array.from(subjects).map((subject) => (
-                      <SelectItem key={subject} value={subject}>
-                        {subject}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="card-spacing">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="mobile-card animate-pulse">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-xl" />
-                      <div className="flex-1">
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-                        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2" />
+      <PageTransition>
+        <div className="page-content space-y-6">
+          {/* User Stats */}
+          {user && (
+            <StaggerContainer>
+              <StaggerItem>
+                <Card className="bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-purple-600 flex items-center justify-center">
+                          <Trophy className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-800 dark:text-white">Welcome back, {user.name}!</h3>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">Level {Math.floor(user.xp / 100) + 1} • Grade {user.grade}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="flex items-center space-x-1 text-yellow-600">
+                          <Star className="w-4 h-4" />
+                          <span className="font-bold">{user.coins}</span>
+                        </div>
+                        <p className="text-xs text-gray-600 dark:text-gray-400">{user.xp} XP</p>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            ) : filteredGames.length === 0 ? (
-              <div className="mobile-card text-center py-12">
-                <i className="fas fa-gamepad text-6xl text-gray-300 dark:text-gray-600 mb-4" />
-                <h3 className="text-lg font-semibold text-secondary-contrast mb-2">
-                  No Games Available
-                </h3>
-                <p className="text-muted-contrast">
-                  {selectedSubject !== "all" 
-                    ? `No games found for ${selectedSubject}`
-                    : "Games are being prepared for your grade level"}
-                </p>
-              </div>
-            ) : (
-              <div className="card-spacing">
-                {/* Educational Games */}
-                <GameCard
-                  name="Speed Quiz"
-                  subject="General Knowledge"
-                  icon="⚡"
-                  duration={1}
-                  xpReward={50}
-                  rating={4.8}
-                  players={2847}
-                  onPlay={() => setCurrentGame('speed-quiz')}
-                />
-                <GameCard
-                  name="Memory Match"
-                  subject="Study Skills"
-                  icon="🧠"
-                  duration={5}
-                  xpReward={75}
-                  rating={4.6}
-                  players={1923}
-                  onPlay={() => setCurrentGame('memory-match')}
-                />
-                <GameCard
-                  name="Tower Defense"
-                  subject="Math & Science"
-                  icon="🏰"
-                  duration={8}
-                  xpReward={100}
-                  rating={4.7}
-                  players={3456}
-                  onPlay={() => setCurrentGame('tower-defense')}
-                />
-                <GameCard
-                  name="Guess the Picture"
-                  subject="Visual Learning"
-                  icon="📸"
-                  duration={6}
-                  xpReward={80}
-                  rating={4.5}
-                  players={1654}
-                  onPlay={() => setCurrentGame('guess-picture')}
-                />
-                <GameCard
-                  name="Streak Saver"
-                  subject="Quick Challenge"
-                  icon="🔥"
-                  duration={1}
-                  xpReward={120}
-                  rating={4.9}
-                  players={892}
-                  onPlay={() => setCurrentGame('streak-saver')}
-                />
-                
-                {/* Backend Games (if any) */}
-                {filteredGames.map((game) => (
-                  <GameCard
-                    key={game.id}
-                    name={game.name}
-                    subject={game.subject}
-                    icon={game.icon}
-                    duration={game.duration}
-                    xpReward={game.xpReward}
-                    rating={game.rating}
-                    players={game.players}
-                    onPlay={() => handlePlayGame(game)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+                  </CardContent>
+                </Card>
+              </StaggerItem>
+            </StaggerContainer>
+          )}
+
+          {/* Featured Games */}
+          <StaggerContainer>
+            <StaggerItem>
+              <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-4">Featured Adventures</h2>
+            </StaggerItem>
+
+            <div className="grid gap-4">
+              {/* 2D Platformer Game */}
+              <StaggerItem>
+                <HoverCard>
+                  <Card 
+                    className="cursor-pointer border-2 hover:border-purple-300 transition-all duration-300"
+                    onClick={() => setCurrentGame('platformer')}
+                    data-testid="game-platformer"
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-3 mb-3">
+                            <div className="text-3xl">🎮</div>
+                            <div>
+                              <h3 className="text-lg font-bold text-gray-800 dark:text-white">Math Platformer Adventure</h3>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">Jump, collect, and solve math problems!</p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center space-x-2 mb-3">
+                            <Badge variant="secondary">
+                              <Gamepad2 className="w-3 h-3 mr-1" />
+                              2D Platformer
+                            </Badge>
+                            <Badge variant="outline">Math</Badge>
+                            <Badge variant="outline">New!</Badge>
+                          </div>
+
+                          <div className="flex items-center space-x-4 text-xs text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center space-x-1">
+                              <Clock className="w-3 h-3" />
+                              <span>10-15 min</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Trophy className="w-3 h-3" />
+                              <span>50-100 XP</span>
+                            </div>
+                          </div>
+                        </div>
+                        <Play className="w-8 h-8 text-purple-600" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </HoverCard>
+              </StaggerItem>
+
+              {/* Reading Game */}
+              <StaggerItem>
+                <HoverCard>
+                  <Card 
+                    className="cursor-pointer border-2 hover:border-purple-300 transition-all duration-300"
+                    onClick={() => setCurrentGame('reading')}
+                    data-testid="game-reading"
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-3 mb-3">
+                            <div className="text-3xl">📚</div>
+                            <div>
+                              <h3 className="text-lg font-bold text-gray-800 dark:text-white">Reading Adventures</h3>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">Original stories with comprehension questions</p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center space-x-2 mb-3">
+                            <Badge variant="secondary">
+                              <BookOpen className="w-3 h-3 mr-1" />
+                              Interactive Stories
+                            </Badge>
+                            <Badge variant="outline">Reading</Badge>
+                            <Badge variant="outline">Grade {user?.grade || "3rd"}</Badge>
+                          </div>
+
+                          <div className="flex items-center space-x-4 text-xs text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center space-x-1">
+                              <Clock className="w-3 h-3" />
+                              <span>5-10 min</span>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Trophy className="w-3 h-3" />
+                              <span>30-80 XP</span>
+                            </div>
+                          </div>
+                        </div>
+                        <Play className="w-8 h-8 text-purple-600" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </HoverCard>
+              </StaggerItem>
+
+              {/* Traditional Games */}
+              {games.slice(0, 3).map((game, index) => (
+                <StaggerItem key={game.id}>
+                  <HoverCard>
+                    <Card className="cursor-pointer border-2 hover:border-purple-300 transition-all duration-300">
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-3 mb-3">
+                              <div className="text-3xl">
+                                {game.type === 'quiz' ? '🧠' : 
+                                 game.type === 'memory' ? '🧩' : 
+                                 game.type === 'speed' ? '⚡' : '🎯'}
+                              </div>
+                              <div>
+                                <h3 className="text-lg font-bold text-gray-800 dark:text-white">{game.title}</h3>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">{game.description}</p>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center space-x-2 mb-3">
+                              <Badge variant="secondary">{game.type}</Badge>
+                              <Badge variant="outline">{game.subject}</Badge>
+                              <Badge variant="outline">Level {game.difficulty}</Badge>
+                            </div>
+
+                            <div className="flex items-center space-x-4 text-xs text-gray-600 dark:text-gray-400">
+                              <div className="flex items-center space-x-1">
+                                <Clock className="w-3 h-3" />
+                                <span>{game.duration} min</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Trophy className="w-3 h-3" />
+                                <span>{game.maxScore} XP</span>
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                <Users className="w-3 h-3" />
+                                <span>{game.playCount} plays</span>
+                              </div>
+                            </div>
+                          </div>
+                          <Play className="w-8 h-8 text-purple-600" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </HoverCard>
+                </StaggerItem>
+              ))}
+            </div>
+          </StaggerContainer>
+
+          {/* Coming Soon */}
+          <StaggerContainer>
+            <StaggerItem>
+              <Card className="bg-gray-50 dark:bg-gray-800/50 border-dashed border-2">
+                <CardContent className="text-center p-8">
+                  <div className="text-4xl mb-3">🚀</div>
+                  <h3 className="text-lg font-semibold mb-2 text-gray-800 dark:text-white">More Games Coming Soon!</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    We're working on exciting new learning adventures for you!
+                  </p>
+                </CardContent>
+              </Card>
+            </StaggerItem>
+          </StaggerContainer>
         </div>
-      </div>
+      </PageTransition>
 
       <BottomNavigation />
-      <AIAssistant currentPage="games" context="User browsing educational games. Available games: Speed Quiz, Memory Match, Tower Defense, Guess Picture, Streak Saver" />
+      <AIAssistant currentPage="games" context="User browsing learning games and activities" />
     </div>
   );
 }
