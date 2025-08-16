@@ -1,4 +1,19 @@
-import { type User, type InsertUser, type Subject, type UserProgress, type InsertUserProgress, type Game, type StudySession, type InsertStudySession, type AiConversation, type InsertAiConversation, users, subjects, userProgress, games, studySessions, aiConversations } from "@shared/schema";
+import { 
+  type User, type InsertUser, 
+  type Subject, 
+  type UserProgress, type InsertUserProgress, 
+  type Game, 
+  type StudySession, type InsertStudySession, 
+  type AiConversation, type InsertAiConversation,
+  type FamilyAccount,
+  type School,
+  type Class,
+  type ClassEnrollment,
+  type LiveGame,
+  type LiveGameParticipant,
+  users, subjects, userProgress, games, studySessions, aiConversations,
+  familyAccounts, schools, classes, classEnrollments, liveGames, liveGameParticipants
+} from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -35,6 +50,33 @@ export interface IStorage {
   getAiConversation(id: string): Promise<AiConversation | undefined>;
   updateAiConversation(id: string, updates: Partial<AiConversation>): Promise<AiConversation | undefined>;
   getUserAiConversations(userId: string): Promise<AiConversation[]>;
+  
+  // Family Account methods
+  createFamilyAccount(familyAccount: Partial<FamilyAccount>): Promise<FamilyAccount>;
+  getFamilyAccount(parentUserId: string): Promise<FamilyAccount | undefined>;
+  
+  // School methods
+  createSchool(school: Partial<School>): Promise<School>;
+  getSchool(id: string): Promise<School | undefined>;
+  updateSchool(id: string, updates: Partial<School>): Promise<School | undefined>;
+  
+  // Class methods
+  createClass(classData: Partial<Class>): Promise<Class>;
+  getClass(id: string): Promise<Class | undefined>;
+  getClassByCode(classCode: string): Promise<Class | undefined>;
+  updateClass(id: string, updates: Partial<Class>): Promise<Class | undefined>;
+  getClassesByTeacher(teacherId: string): Promise<Class[]>;
+  getClassesByStudent(studentId: string): Promise<Class[]>;
+  enrollStudentInClass(enrollment: Partial<ClassEnrollment>): Promise<ClassEnrollment>;
+  getStudentsByClass(classId: string): Promise<User[]>;
+  
+  // Live Game methods
+  createLiveGame(liveGame: Partial<LiveGame>): Promise<LiveGame>;
+  getLiveGame(id: string): Promise<LiveGame | undefined>;
+  getLiveGameByCode(gameCode: string): Promise<LiveGame | undefined>;
+  updateLiveGame(id: string, updates: Partial<LiveGame>): Promise<LiveGame | undefined>;
+  joinLiveGame(participant: Partial<LiveGameParticipant>): Promise<LiveGameParticipant>;
+  getLiveGameParticipants(liveGameId: string): Promise<LiveGameParticipant[]>;
 }
 
 
@@ -241,6 +283,152 @@ export class DatabaseStorage implements IStorage {
       .from(aiConversations)
       .where(eq(aiConversations.userId, userId))
       .orderBy(aiConversations.updatedAt);
+  }
+
+  // Family Account methods
+  async createFamilyAccount(familyAccount: Partial<FamilyAccount>): Promise<FamilyAccount> {
+    const [result] = await db.insert(familyAccounts).values({
+      id: randomUUID(),
+      ...familyAccount,
+    } as any).returning();
+    return result;
+  }
+
+  async getFamilyAccount(parentUserId: string): Promise<FamilyAccount | undefined> {
+    const [result] = await db.select()
+      .from(familyAccounts)
+      .where(eq(familyAccounts.parentUserId, parentUserId));
+    return result;
+  }
+
+  // School methods
+  async createSchool(school: Partial<School>): Promise<School> {
+    const [result] = await db.insert(schools).values({
+      id: randomUUID(),
+      ...school,
+    } as any).returning();
+    return result;
+  }
+
+  async getSchool(id: string): Promise<School | undefined> {
+    const [result] = await db.select()
+      .from(schools)
+      .where(eq(schools.id, id));
+    return result;
+  }
+
+  async updateSchool(id: string, updates: Partial<School>): Promise<School | undefined> {
+    const [result] = await db.update(schools)
+      .set(updates)
+      .where(eq(schools.id, id))
+      .returning();
+    return result;
+  }
+
+  // Class methods
+  async createClass(classData: Partial<Class>): Promise<Class> {
+    const [result] = await db.insert(classes).values({
+      id: randomUUID(),
+      ...classData,
+    } as any).returning();
+    return result;
+  }
+
+  async getClass(id: string): Promise<Class | undefined> {
+    const [result] = await db.select()
+      .from(classes)
+      .where(eq(classes.id, id));
+    return result;
+  }
+
+  async getClassByCode(classCode: string): Promise<Class | undefined> {
+    const [result] = await db.select()
+      .from(classes)
+      .where(eq(classes.classCode, classCode));
+    return result;
+  }
+
+  async updateClass(id: string, updates: Partial<Class>): Promise<Class | undefined> {
+    const [result] = await db.update(classes)
+      .set(updates)
+      .where(eq(classes.id, id))
+      .returning();
+    return result;
+  }
+
+  async getClassesByTeacher(teacherId: string): Promise<Class[]> {
+    return await db.select()
+      .from(classes)
+      .where(eq(classes.teacherId, teacherId));
+  }
+
+  async getClassesByStudent(studentId: string): Promise<Class[]> {
+    return await db.select()
+      .from(classes)
+      .innerJoin(classEnrollments, eq(classes.id, classEnrollments.classId))
+      .where(eq(classEnrollments.studentId, studentId))
+      .then(results => results.map(r => r.classes));
+  }
+
+  async enrollStudentInClass(enrollment: Partial<ClassEnrollment>): Promise<ClassEnrollment> {
+    const [result] = await db.insert(classEnrollments).values({
+      id: randomUUID(),
+      ...enrollment,
+    } as any).returning();
+    return result;
+  }
+
+  async getStudentsByClass(classId: string): Promise<User[]> {
+    return await db.select()
+      .from(users)
+      .innerJoin(classEnrollments, eq(users.id, classEnrollments.studentId))
+      .where(eq(classEnrollments.classId, classId))
+      .then(results => results.map(r => r.users));
+  }
+
+  // Live Game methods
+  async createLiveGame(liveGame: Partial<LiveGame>): Promise<LiveGame> {
+    const [result] = await db.insert(liveGames).values({
+      id: randomUUID(),
+      ...liveGame,
+    } as any).returning();
+    return result;
+  }
+
+  async getLiveGame(id: string): Promise<LiveGame | undefined> {
+    const [result] = await db.select()
+      .from(liveGames)
+      .where(eq(liveGames.id, id));
+    return result;
+  }
+
+  async getLiveGameByCode(gameCode: string): Promise<LiveGame | undefined> {
+    const [result] = await db.select()
+      .from(liveGames)
+      .where(eq(liveGames.gameCode, gameCode));
+    return result;
+  }
+
+  async updateLiveGame(id: string, updates: Partial<LiveGame>): Promise<LiveGame | undefined> {
+    const [result] = await db.update(liveGames)
+      .set(updates)
+      .where(eq(liveGames.id, id))
+      .returning();
+    return result;
+  }
+
+  async joinLiveGame(participant: Partial<LiveGameParticipant>): Promise<LiveGameParticipant> {
+    const [result] = await db.insert(liveGameParticipants).values({
+      id: randomUUID(),
+      ...participant,
+    } as any).returning();
+    return result;
+  }
+
+  async getLiveGameParticipants(liveGameId: string): Promise<LiveGameParticipant[]> {
+    return await db.select()
+      .from(liveGameParticipants)
+      .where(eq(liveGameParticipants.liveGameId, liveGameId));
   }
 }
 

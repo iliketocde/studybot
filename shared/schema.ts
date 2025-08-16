@@ -16,6 +16,13 @@ export const users = pgTable("users", {
   coins: integer("coins").notNull().default(0),
   badges: jsonb("badges").notNull().default([]),
   darkMode: boolean("dark_mode").notNull().default(false),
+  // New account type fields
+  accountType: varchar("account_type", { enum: ["personal", "family", "school"] }).default("personal"),
+  userRole: varchar("user_role", { enum: ["student", "teacher", "parent", "admin"] }).default("student"),
+  parentAccountId: varchar("parent_account_id"), // For family accounts
+  schoolId: varchar("school_id"), // For school accounts
+  classCode: varchar("class_code"), // For students to join classes
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -69,6 +76,73 @@ export const aiConversations = pgTable("ai_conversations", {
   subject: text("subject"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Family accounts - link multiple users under one parent account
+export const familyAccounts = pgTable("family_accounts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  parentUserId: varchar("parent_user_id").notNull(),
+  familyName: varchar("family_name").notNull(),
+  maxChildren: integer("max_children").default(5),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// School accounts and classes
+export const schools = pgTable("schools", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  adminUserId: varchar("admin_user_id").notNull(),
+  schoolCode: varchar("school_code").unique().notNull(),
+  address: varchar("address"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const classes = pgTable("classes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  teacherId: varchar("teacher_id").notNull(),
+  schoolId: varchar("school_id"),
+  className: varchar("class_name").notNull(),
+  classCode: varchar("class_code").unique().notNull(),
+  gradeLevel: varchar("grade_level"),
+  subject: varchar("subject"),
+  maxStudents: integer("max_students").default(30),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const classEnrollments = pgTable("class_enrollments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  classId: varchar("class_id").notNull(),
+  studentId: varchar("student_id").notNull(),
+  enrolledAt: timestamp("enrolled_at").notNull().defaultNow(),
+  isActive: boolean("is_active").default(true),
+});
+
+// Live games for teachers to host
+export const liveGames = pgTable("live_games", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  teacherId: varchar("teacher_id").notNull(),
+  classId: varchar("class_id"),
+  gameCode: varchar("game_code").unique().notNull(),
+  gameType: varchar("game_type").notNull(), // "quiz", "memory", "platformer", etc.
+  title: varchar("title").notNull(),
+  subject: varchar("subject"),
+  questions: jsonb("questions"), // Array of questions
+  settings: jsonb("settings"), // Game settings like time limits, difficulty
+  status: varchar("status", { enum: ["waiting", "active", "completed"] }).default("waiting"),
+  startedAt: timestamp("started_at"),
+  endedAt: timestamp("ended_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const liveGameParticipants = pgTable("live_game_participants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  liveGameId: varchar("live_game_id").notNull(),
+  studentId: varchar("student_id").notNull(),
+  score: integer("score").default(0),
+  answers: jsonb("answers"), // Array of student answers
+  joinedAt: timestamp("joined_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
 });
 
 // Relations
@@ -139,3 +213,9 @@ export type StudySession = typeof studySessions.$inferSelect;
 export type InsertStudySession = z.infer<typeof insertStudySessionSchema>;
 export type AiConversation = typeof aiConversations.$inferSelect;
 export type InsertAiConversation = z.infer<typeof insertAiConversationSchema>;
+export type FamilyAccount = typeof familyAccounts.$inferSelect;
+export type School = typeof schools.$inferSelect;
+export type Class = typeof classes.$inferSelect;
+export type ClassEnrollment = typeof classEnrollments.$inferSelect;
+export type LiveGame = typeof liveGames.$inferSelect;
+export type LiveGameParticipant = typeof liveGameParticipants.$inferSelect;

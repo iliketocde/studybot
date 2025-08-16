@@ -445,15 +445,300 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve avatar files
   app.get("/avatars/:avatarPath(*)", async (req, res) => {
     try {
-      const { ObjectStorageService, ObjectNotFoundError } = await import("./objectStorage");
+      const { ObjectStorageService } = await import("./objectStorage");
       const objectStorageService = new ObjectStorageService();
       const avatarFile = await objectStorageService.getAvatarFile(req.path);
       objectStorageService.downloadObject(avatarFile, res);
     } catch (error) {
-      if (error instanceof ObjectNotFoundError) {
-        return res.sendStatus(404);
+      console.error("Avatar file error:", error);
+      return res.sendStatus(404);
+    }
+  });
+
+  // Enhanced signup endpoint with account types
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const { 
+        username, password, name, grade, accountType, userRole,
+        familyName, schoolName, className, classCode 
+      } = req.body;
+
+      // Check if username exists
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
       }
-      return res.sendStatus(500);
+
+      // Generate unique codes for teachers
+      const generateCode = () => Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      // Create user with account type
+      const userData: any = {
+        username,
+        password,
+        name,
+        grade,
+        accountType: accountType || 'personal',
+        userRole: userRole || 'student',
+        subjects: [],
+        xp: 0,
+        streak: 0,
+        coins: 0,
+        badges: [],
+        darkMode: false,
+      };
+
+      let schoolId = null;
+      let classId = null;
+
+      // Handle school account creation
+      if (accountType === 'school') {
+        if (userRole === 'teacher') {
+          // Create school if provided
+          if (schoolName) {
+            const school = await storage.createSchool({
+              name: schoolName,
+              adminUserId: '', // Will update after user creation
+              schoolCode: generateCode(),
+            });
+            schoolId = school.id;
+            userData.schoolId = schoolId;
+          }
+
+          // Create class if provided
+          if (className && schoolId) {
+            const classData = {
+              teacherId: '', // Will update after user creation
+              schoolId,
+              className,
+              classCode: generateCode(),
+              gradeLevel: grade,
+              subject: 'General',
+              maxStudents: 30,
+              isActive: true,
+            };
+            const newClass = await storage.createClass(classData);
+            classId = newClass.id;
+          }
+        } else if (userRole === 'student' && classCode) {
+          // Find class by code
+          const existingClass = await storage.getClassByCode(classCode);
+          if (existingClass) {
+            userData.schoolId = existingClass.schoolId;
+            userData.classCode = classCode;
+            classId = existingClass.id;
+          }
+        }
+      }
+
+      // Handle family account creation
+      if (accountType === 'family' && userRole === 'parent') {
+        userData.userRole = 'parent';
+      }
+
+      const user = await storage.createUser(userData);
+
+      // Update school admin if teacher created school
+      if (schoolId && userRole === 'teacher') {
+        await storage.updateSchool(schoolId, { adminUserId: user.id });
+      }
+
+      // Update class teacher if teacher created class
+      if (classId && userRole === 'teacher') {
+        await storage.updateClass(classId, { teacherId: user.id });
+      }
+
+      // Enroll student in class
+      if (classId && userRole === 'student') {
+        await storage.enrollStudentInClass({
+          classId,
+          studentId: user.id,
+          isActive: true,
+        });
+      }
+
+      // Create family account if family type
+      if (accountType === 'family' && familyName) {
+        await storage.createFamilyAccount({
+          parentUserId: user.id,
+          familyName,
+          maxChildren: 5,
+        });
+      }
+
+      // Initialize user progress for default subjects
+      const subjects = await storage.getSubjectsByGrade(user.grade);
+      for (const subject of subjects) {
+        await storage.createUserProgress({
+          userId: user.id,
+          subjectId: subject.id,
+          level: 1,
+          progress: 0,
+          xp: 0,
+          completedTopics: [],
+        });
+      }
+
+      req.session!.userId = user.id;
+      res.json({ 
+        user: { ...user, password: undefined },
+        classCode: userRole === 'teacher' && classId ? (await storage.getClass(classId))?.classCode : undefined
+      });
+    } catch (error) {
+      console.error("Signup error:", error);
+      res.status(400).json({ message: error instanceof Error ? error.message : "Signup failed" });
+    }
+  });
+
+  // Live Games API endpoints
+  app.post("/api/live-games", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    try {
+      const user = await storage.getUser(userId);
+      if (!user || user.userRole !== 'teacher') {
+        return res.status(403).json({ message: "Only teachers can create live games" });
+      }
+
+      const { gameType, title, subject, questions, settings, classId } = req.body;
+      const gameCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      const liveGame = await storage.createLiveGame({
+        teacherId: userId,
+        classId: classId || null,
+        gameCode,
+        gameType,
+        title,
+        subject,
+        questions,
+        settings,
+        status: 'waiting',
+      });
+
+      res.json({ liveGame, gameCode });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create live game" });
+    }
+  });
+
+  app.post("/api/live-games/join", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    try {
+      const { gameCode } = req.body;
+      const liveGame = await storage.getLiveGameByCode(gameCode);
+      
+      if (!liveGame) {
+        return res.status(404).json({ message: "Game not found" });
+      }
+
+      if (liveGame.status === 'completed') {
+        return res.status(400).json({ message: "Game has already ended" });
+      }
+
+      const participant = await storage.joinLiveGame({
+        liveGameId: liveGame.id,
+        studentId: userId,
+        score: 0,
+        answers: [],
+      });
+
+      res.json({ liveGame, participant });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to join game" });
+    }
+  });
+
+  app.get("/api/live-games/:gameId", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    try {
+      const { gameId } = req.params;
+      const liveGame = await storage.getLiveGame(gameId);
+      
+      if (!liveGame) {
+        return res.status(404).json({ message: "Game not found" });
+      }
+
+      const participants = await storage.getLiveGameParticipants(gameId);
+      res.json({ liveGame, participants });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get live game" });
+    }
+  });
+
+  app.post("/api/live-games/:gameId/start", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    try {
+      const { gameId } = req.params;
+      const liveGame = await storage.getLiveGame(gameId);
+      
+      if (!liveGame || liveGame.teacherId !== userId) {
+        return res.status(403).json({ message: "Only the teacher can start the game" });
+      }
+
+      const updatedGame = await storage.updateLiveGame(gameId, {
+        status: 'active',
+        startedAt: new Date(),
+      });
+
+      res.json({ liveGame: updatedGame });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to start game" });
+    }
+  });
+
+  // Class management endpoints
+  app.get("/api/classes/my", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    try {
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      let classes = [];
+      if (user.userRole === 'teacher') {
+        classes = await storage.getClassesByTeacher(userId);
+      } else if (user.userRole === 'student') {
+        classes = await storage.getClassesByStudent(userId);
+      }
+
+      res.json({ classes });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get classes" });
+    }
+  });
+
+  app.get("/api/classes/:classId/students", async (req, res) => {
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    try {
+      const { classId } = req.params;
+      const students = await storage.getStudentsByClass(classId);
+      res.json({ students });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get students" });
     }
   });
 

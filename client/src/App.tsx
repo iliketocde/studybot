@@ -14,6 +14,9 @@ import Games from "@/pages/games";
 import AITutor from "@/pages/ai-tutor";
 import Profile from "@/pages/profile";
 import Login from "@/pages/login";
+import Signup from "@/pages/signup";
+import TeacherDashboard from "@/pages/teacher-dashboard";
+import LiveGames from "@/pages/live-games";
 import NotFound from "@/pages/not-found";
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -46,6 +49,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/signup" component={Signup} />
       <Route path="/" component={Home} />
       <Route path="/dashboard">
         <AuthGuard>
@@ -70,6 +74,16 @@ function Router() {
       <Route path="/profile">
         <AuthGuard>
           <Profile />
+        </AuthGuard>
+      </Route>
+      <Route path="/teacher">
+        <AuthGuard>
+          <TeacherDashboard />
+        </AuthGuard>
+      </Route>
+      <Route path="/live-games">
+        <AuthGuard>
+          <LiveGames />
         </AuthGuard>
       </Route>
       {/* Fallback to 404 */}
