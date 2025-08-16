@@ -99,6 +99,16 @@ function Router() {
           </AuthGuard>
         )}
       </Route>
+      <Route path="/subjects/:subjectName/lessons/:lessonId">
+        {(params) => (
+          <AuthGuard>
+            <SubjectLessons 
+              subjectName={decodeURIComponent(params.subjectName)} 
+              lessonId={params.lessonId}
+            />
+          </AuthGuard>
+        )}
+      </Route>
       <Route path="/subjects/:subjectName/games">
         {(params) => (
           <AuthGuard>

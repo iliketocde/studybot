@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -51,6 +51,7 @@ interface Exercise {
 
 interface SubjectLessonsProps {
   subjectName: string;
+  lessonId?: string;
 }
 
 // Fun, engaging lesson data
@@ -347,7 +348,7 @@ Can you spot each hero's role?
   }
 };
 
-export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
+export default function SubjectLessons({ subjectName, lessonId }: SubjectLessonsProps) {
   const [, navigate] = useLocation();
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
@@ -361,6 +362,21 @@ export default function SubjectLessons({ subjectName }: SubjectLessonsProps) {
   const lessons = getLessonsForSubject(subjectName);
   const completedLessons = lessons.filter(l => l.isCompleted).length;
   const totalProgress = (completedLessons / lessons.length) * 100;
+
+  // Handle direct lesson navigation when lessonId is provided
+  useEffect(() => {
+    if (lessonId && lessons.length > 0) {
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (lesson) {
+        setSelectedLesson(lesson);
+        setCurrentExerciseIndex(0);
+        setSelectedAnswer(null);
+        setShowExplanation(false);
+        setLessonProgress(0);
+        setCorrectAnswers(0);
+      }
+    }
+  }, [lessonId, lessons]);
 
   const handleLessonSelect = (lesson: Lesson) => {
     if (lesson.isLocked) return;
