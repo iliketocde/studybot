@@ -4,6 +4,13 @@ import { storage } from "./storage";
 import { insertUserSchema, insertStudySessionSchema } from "@shared/schema";
 import { generateTutorResponse, generateStudyMaterial, generateFlashcards } from "./services/openai";
 
+// Extend session type to include userId
+declare module 'express-session' {
+  interface SessionData {
+    userId?: string;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
@@ -30,10 +37,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      req.session.userId = user.id;
+      req.session!.userId = user.id;
       res.json({ user: { ...user, password: undefined } });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: error instanceof Error ? error instanceof Error ? error.message : "Server error" : 'Registration failed' });
     }
   });
 
@@ -46,10 +53,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid credentials" });
       }
       
-      req.session.userId = user.id;
+      req.session!.userId = user.id;
       res.json({ user: { ...user, password: undefined } });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: error instanceof Error ? error instanceof Error ? error.message : "Server error" : 'Login failed' });
     }
   });
 
@@ -65,12 +72,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(401).json({ message: "Not authenticated" });
     }
     
-    const user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+    try {
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json({ user: { ...user, password: undefined } });
+    } catch (error) {
+      res.status(500).json({ message: error instanceof Error ? error instanceof Error ? error.message : "Server error" : 'Failed to get user' });
     }
-    
-    res.json({ user: { ...user, password: undefined } });
   });
 
   // Subject routes
@@ -82,7 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         : await storage.getSubjects();
       res.json({ subjects });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -104,7 +115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ progress: progressWithSubjects });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -125,7 +136,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ progress });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -138,7 +149,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         : await storage.getGames();
       res.json({ games });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -164,7 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ session });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -182,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       res.json({ sessions });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -241,7 +252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         conversationId: conversation.id 
       });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -262,7 +273,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const material = await generateStudyMaterial(topic, subject, user.grade);
       res.json({ material });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -283,7 +294,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const flashcards = await generateFlashcards(topic, subject, user.grade, count);
       res.json({ flashcards });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
@@ -304,7 +315,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({ user: { ...user, password: undefined } });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: error instanceof Error ? error.message : "Server error" });
     }
   });
 
