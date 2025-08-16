@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { useQuery } from "@tanstack/react-query";
 
 // Pages
+import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import Subjects from "@/pages/subjects";
 import Games from "@/pages/games";
@@ -45,7 +46,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
-      <Route path="/">
+      <Route path="/" component={Home} />
+      <Route path="/dashboard">
         <AuthGuard>
           <Dashboard />
         </AuthGuard>

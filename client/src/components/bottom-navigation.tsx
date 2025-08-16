@@ -9,7 +9,7 @@ export function BottomNavigation({ className }: BottomNavigationProps) {
   const [location, navigate] = useLocation();
 
   const tabs = [
-    { id: "dashboard", label: "Home", icon: Home, path: "/" },
+    { id: "dashboard", label: "Home", icon: Home, path: "/dashboard" },
     { id: "subjects", label: "Subjects", icon: Book, path: "/subjects" },
     { id: "games", label: "Games", icon: Gamepad2, path: "/games" },
     { id: "ai-assistant", label: "AI Assistant", icon: Bot, path: "/ai-tutor" },
