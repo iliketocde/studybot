@@ -33,7 +33,11 @@ export function GameCard({
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center space-x-3">
           <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-xl flex items-center justify-center">
-            <i className={`fas ${icon} text-blue-500`} />
+            {icon.startsWith('fa') ? (
+              <i className={`fas ${icon} text-blue-500`} />
+            ) : (
+              <span className="text-2xl">{icon}</span>
+            )}
           </div>
           <div>
             <h3 className="font-semibold" data-testid={`game-name-${name.toLowerCase().replace(' ', '-')}`}>

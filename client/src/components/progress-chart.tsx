@@ -5,12 +5,14 @@ interface ProgressChartProps {
 }
 
 export function ProgressChart({ data, labels, height = 80 }: ProgressChartProps) {
-  const maxValue = Math.max(...data, 1);
+  // Handle undefined or empty data
+  const validData = data || [];
+  const maxValue = validData.length > 0 ? Math.max(...validData, 1) : 1;
   
   return (
     <div className="space-y-2">
       <div className="flex items-end justify-between" style={{ height: `${height}px` }}>
-        {data.map((value, index) => {
+        {validData.map((value, index) => {
           const barHeight = (value / maxValue) * height;
           const intensity = Math.round((value / maxValue) * 500) + 200;
           

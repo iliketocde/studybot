@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Coins, Star, Filter } from "lucide-react";
 import { BottomNavigation } from "@/components/bottom-navigation";
 import { GameCard } from "@/components/game-card";
+import { GameRouter } from "@/components/GameRouter";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +12,7 @@ import { Game, User } from "@/lib/types";
 
 export default function Games() {
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
+  const [currentGame, setCurrentGame] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -45,12 +47,26 @@ export default function Games() {
 
   const handlePlayGame = (game: Game) => {
     startGameMutation.mutate(game.id);
-    // In a real implementation, this would navigate to the actual game
-    console.log(`Playing ${game.name}`);
+    setCurrentGame(game.id);
+  };
+
+  const handleBackToGames = () => {
+    setCurrentGame(null);
   };
 
   const filteredGames = gamesData?.games || [];
   const subjects = [...new Set(filteredGames.map(game => game.subject))];
+
+  // If a game is selected, show the game router
+  if (currentGame) {
+    return (
+      <GameRouter 
+        gameId={currentGame} 
+        onBack={handleBackToGames}
+        currentStreak={userData?.user?.streak || 0}
+      />
+    );
+  }
 
   return (
     <div className="mobile-container">
@@ -155,6 +171,59 @@ export default function Games() {
               </div>
             ) : (
               <div className="card-spacing">
+                {/* Educational Games */}
+                <GameCard
+                  name="Speed Quiz"
+                  subject="General Knowledge"
+                  icon="⚡"
+                  duration={1}
+                  xpReward={50}
+                  rating={4.8}
+                  players={2847}
+                  onPlay={() => setCurrentGame('speed-quiz')}
+                />
+                <GameCard
+                  name="Memory Match"
+                  subject="Study Skills"
+                  icon="🧠"
+                  duration={5}
+                  xpReward={75}
+                  rating={4.6}
+                  players={1923}
+                  onPlay={() => setCurrentGame('memory-match')}
+                />
+                <GameCard
+                  name="Tower Defense"
+                  subject="Math & Science"
+                  icon="🏰"
+                  duration={8}
+                  xpReward={100}
+                  rating={4.7}
+                  players={3456}
+                  onPlay={() => setCurrentGame('tower-defense')}
+                />
+                <GameCard
+                  name="Guess the Picture"
+                  subject="Visual Learning"
+                  icon="📸"
+                  duration={6}
+                  xpReward={80}
+                  rating={4.5}
+                  players={1654}
+                  onPlay={() => setCurrentGame('guess-picture')}
+                />
+                <GameCard
+                  name="Streak Saver"
+                  subject="Quick Challenge"
+                  icon="🔥"
+                  duration={1}
+                  xpReward={120}
+                  rating={4.9}
+                  players={892}
+                  onPlay={() => setCurrentGame('streak-saver')}
+                />
+                
+                {/* Backend Games (if any) */}
                 {filteredGames.map((game) => (
                   <GameCard
                     key={game.id}
